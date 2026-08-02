@@ -33,14 +33,14 @@ The products implement the same rise-and-burst concept independently. Pixel-for-
 
 ### Swift Package Manager
 
-In Xcode, choose **File → Add Package Dependencies** and enter `https://github.com/ibabyblue/ibabyblue-IParticle.git`. Select the product for your UI framework; most application targets need only one.
+In Xcode, choose **File → Add Package Dependencies** and enter `https://github.com/ibabyblue/IParticle.git`. Select the product for your UI framework; most application targets need only one.
 
 To add the package in `Package.swift`, declare the dependency:
 
 ```swift
 dependencies: [
     .package(
-        url: "https://github.com/ibabyblue/ibabyblue-IParticle.git",
+        url: "https://github.com/ibabyblue/IParticle.git",
         from: "0.1.0"
     )
 ]
