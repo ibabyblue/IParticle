@@ -1,0 +1,28 @@
+# ``IParticleView``
+
+Play particle effects with a UIKit view backed by Core Animation and `CAEmitterLayer`.
+
+## Overview
+
+Add ``IParticleView/IParticleView`` above application content and call ``IParticleView/IParticleView/play(_:)``. Each call returns an ``IParticlePlayback`` for targeted cancellation. The view is transparent, ignores touches, and derives absolute paths from its current bounds.
+
+The UIKit product is independent from the SwiftUI product. It imports no SwiftUI code and shares no runtime target with `IParticleAnimator`.
+
+## Topics
+
+### Essentials
+
+- <doc:GettingStarted>
+- ``IParticleView/IParticleView``
+- ``IParticleEffect``
+- ``IParticleRiseAndBurstConfiguration``
+- ``IParticlePlayback``
+
+### Appearance
+
+- ``IParticleShape``
+- ``IParticleColor``
+
+### Behavior
+
+- <doc:LifecycleAndAccessibility>
