@@ -61,9 +61,53 @@ targets: [
 ]
 ```
 
-The current release is `0.2.0`.
+## Atmosphere
 
-## UIKit
+`.atmosphere()` is a continuous full-screen overlay for business UI. It renders drifting dots and four-point sparkles, floating bubbles whose color fades inward from the boundary, and softly breathing rose edge glows. The canvas stays transparent, does not draw a background or center darkening, and never intercepts touches. The effect has no tap handling or click-triggered burst.
+
+### UIKit
+
+Add `IParticleView` above the business UI, then retain the returned playback only when targeted cancellation is needed:
+
+```swift
+import IParticleView
+
+let atmosphereView = IParticleView(frame: view.bounds)
+atmosphereView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+view.addSubview(atmosphereView)
+
+let atmosphere = atmosphereView.play(.atmosphere())
+atmosphereView.stop(atmosphere)
+```
+
+`IParticleView` disables interaction itself, so controls below the overlay continue receiving touches. `stop(_:)` ends one atmosphere playback and `stopAll()` clears everything owned by the view.
+
+### SwiftUI
+
+Use a `Bool` trigger to declare whether the atmosphere is active:
+
+```swift
+import IParticleAnimator
+import SwiftUI
+
+struct ContentView: View {
+    @State private var atmosphereIsActive = true
+
+    var body: some View {
+        BusinessContent()
+            .particleAnimation(
+                .atmosphere(),
+                trigger: atmosphereIsActive
+            )
+    }
+}
+```
+
+An initial `true` starts after positive layout, `false` stops the effect, and an unchanged value does nothing. The overlay is hit-testing-disabled and accessibility-hidden. Calling atmosphere with a non-`Bool` trigger is a safe no-op.
+
+## Rise and Burst
+
+### UIKit
 
 ```swift
 import IParticleView
@@ -78,14 +122,11 @@ let playback = particleView.play(
 
 particleView.stop(playback) // targeted cancellation
 particleView.stopAll()      // cancel everything owned by this view
-
-let atmosphere = particleView.play(.atmosphere())
-particleView.stop(atmosphere)
 ```
 
 `IParticleView` is transparent, ignores touches, and uses its own bounds as the animation canvas. It animates the rising shape with Core Animation and owns the scattered particles in a real point-mode `CAEmitterLayer`.
 
-## SwiftUI
+### SwiftUI
 
 ```swift
 import IParticleAnimator
@@ -93,7 +134,6 @@ import SwiftUI
 
 struct CelebrationView: View {
     @State private var trigger = 0
-    @State private var atmosphereIsActive = false
 
     var body: some View {
         Button("Celebrate") { trigger += 1 }
@@ -102,15 +142,11 @@ struct CelebrationView: View {
                 .riseAndBurst(.init(launchShape: .heart, burstShape: .star)),
                 trigger: trigger
             )
-            .particleAnimation(
-                .atmosphere(),
-                trigger: atmosphereIsActive
-            )
     }
 }
 ```
 
-For rise-and-burst, the initial trigger registers without playing and every later distinct value starts one effect. Atmosphere uses the Bool-specific overload: initial `true` starts after positive layout, `false` stops it, and equal values do nothing. Calling atmosphere with a non-Bool trigger is a safe no-op. The modifier overlays a hit-testing-disabled, accessibility-hidden `Canvas`; no `UIViewRepresentable`, display link, public controller, or interaction handling is involved.
+The initial trigger registers without playing and every later distinct value starts one effect. The modifier uses a package-owned `TimelineView` and `Canvas`; no `UIViewRepresentable`, display link, public controller, or interaction handling is involved.
 
 ## Atmosphere Configuration
 
