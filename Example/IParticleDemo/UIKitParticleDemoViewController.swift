@@ -1,10 +1,16 @@
 import IParticleView
 import UIKit
 
+/// Demonstrates imperative UIKit particle and continuous atmosphere playback.
 final class UIKitParticleDemoViewController: UIViewController {
+    /// The noninteractive full-screen UIKit particle surface.
     private let particleView = IParticleView()
+    /// Selects the rise-and-burst launch and burst shape.
     private let shapeControl = UISegmentedControl(items: ["Heart", "Circle", "Star"])
+    /// The currently running atmosphere handle, if one was started.
+    private var atmospherePlayback: IParticlePlayback?
 
+    /// Builds the particle surface before adding interactive controls above it.
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = UIColor(red: 0.07, green: 0.08, blue: 0.14, alpha: 1)
@@ -12,6 +18,7 @@ final class UIKitParticleDemoViewController: UIViewController {
         configureControls()
     }
 
+    /// Pins the noninteractive particle view to the complete scene.
     private func configureParticleView() {
         particleView.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(particleView)
@@ -23,6 +30,7 @@ final class UIKitParticleDemoViewController: UIViewController {
         ])
     }
 
+    /// Builds the shape, transient, atmosphere, and cleanup controls.
     private func configureControls() {
         let title = UILabel()
         title.text = DemoScenario.uiKit.title
@@ -40,9 +48,28 @@ final class UIKitParticleDemoViewController: UIViewController {
 
         let play = makeButton(title: "Play once", identifier: "uikit.play", action: #selector(playOnce))
         let rapid = makeButton(title: "Rapid ×3", identifier: "uikit.rapid", action: #selector(playRapidly))
+        let startAtmosphere = makeButton(
+            title: "Start atmosphere",
+            identifier: "uikit.atmosphere.start",
+            action: #selector(startAtmosphere)
+        )
+        let stopAtmosphere = makeButton(
+            title: "Stop atmosphere",
+            identifier: "uikit.atmosphere.stop",
+            action: #selector(stopAtmosphere)
+        )
         let stop = makeButton(title: "Stop all", identifier: "uikit.stopAll", action: #selector(stopAll))
 
-        let stack = UIStackView(arrangedSubviews: [title, detail, shapeControl, play, rapid, stop])
+        let stack = UIStackView(arrangedSubviews: [
+            title,
+            detail,
+            shapeControl,
+            play,
+            rapid,
+            startAtmosphere,
+            stopAtmosphere,
+            stop,
+        ])
         stack.axis = .vertical
         stack.spacing = 14
         stack.translatesAutoresizingMaskIntoConstraints = false
@@ -54,7 +81,12 @@ final class UIKitParticleDemoViewController: UIViewController {
         ])
     }
 
-    private func makeButton(title: String, identifier: String, action: Selector) -> UIButton {
+    /// Creates one consistently styled and accessibility-addressable button.
+    private func makeButton(
+        title: String,
+        identifier: String,
+        action: Selector
+    ) -> UIButton {
         var configuration = UIButton.Configuration.filled()
         configuration.title = title
         configuration.baseBackgroundColor = .systemPink
@@ -64,6 +96,7 @@ final class UIKitParticleDemoViewController: UIViewController {
         return button
     }
 
+    /// The package shape represented by the current segment.
     private var selectedShape: IParticleShape {
         switch shapeControl.selectedSegmentIndex {
         case 1: return .circle
@@ -72,6 +105,7 @@ final class UIKitParticleDemoViewController: UIViewController {
         }
     }
 
+    /// Plays one transient rise-and-burst effect.
     @objc private func playOnce() {
         particleView.play(
             .riseAndBurst(
@@ -80,6 +114,7 @@ final class UIKitParticleDemoViewController: UIViewController {
         )
     }
 
+    /// Schedules three independent transient playbacks.
     @objc private func playRapidly() {
         for offset in 0..<3 {
             DispatchQueue.main.asyncAfter(deadline: .now() + Double(offset) * 0.12) { [weak self] in
@@ -88,7 +123,22 @@ final class UIKitParticleDemoViewController: UIViewController {
         }
     }
 
+    /// Starts one atmosphere and ignores repeated starts until it is stopped.
+    @objc private func startAtmosphere() {
+        guard atmospherePlayback == nil else { return }
+        atmospherePlayback = particleView.play(.atmosphere())
+    }
+
+    /// Stops only the stored atmosphere playback.
+    @objc private func stopAtmosphere() {
+        guard let atmospherePlayback else { return }
+        particleView.stop(atmospherePlayback)
+        self.atmospherePlayback = nil
+    }
+
+    /// Stops all active and pending effects and clears the stored handle.
     @objc private func stopAll() {
         particleView.stopAll()
+        atmospherePlayback = nil
     }
 }

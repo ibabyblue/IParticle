@@ -1,6 +1,6 @@
 # ``IParticleView``
 
-Play particle effects with a UIKit view backed by Core Animation and `CAEmitterLayer`.
+Play transient emitter particles and persistent atmosphere effects with UIKit and Core Animation.
 
 ## Overview
 
@@ -16,6 +16,7 @@ The UIKit product is independent from the SwiftUI product. It imports no SwiftUI
 - ``IParticleView/IParticleView``
 - ``IParticleEffect``
 - ``IParticleRiseAndBurstConfiguration``
+- ``IParticleAtmosphereConfiguration``
 - ``IParticlePlayback``
 
 ### Appearance

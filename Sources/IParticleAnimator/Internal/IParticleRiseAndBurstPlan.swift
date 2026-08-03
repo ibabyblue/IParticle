@@ -3,15 +3,25 @@ import Foundation
 
 /// Immutable values for one independently simulated SwiftUI particle.
 struct IParticleParticlePlan {
+    /// The burst origin in Canvas points.
     let origin: CGPoint
+    /// The initial velocity in points per second.
     let velocity: CGVector
+    /// The downward acceleration in points per second squared.
     let gravity: CGFloat
+    /// The per-second velocity decay coefficient.
     let drag: CGFloat
+    /// The visible lifetime in seconds.
     let lifetime: TimeInterval
+    /// The base particle size in points.
     let size: CGFloat
+    /// The initial clockwise rotation in radians.
     let rotation: CGFloat
+    /// The angular velocity in radians per second.
     let angularVelocity: CGFloat
+    /// The package-owned particle color.
     let color: IParticleColor
+    /// The package or custom particle shape.
     let shape: IParticleShape
 
     /// Creates a focused fixture for deterministic simulation tests.
@@ -39,18 +49,31 @@ struct IParticleParticlePlan {
 
 /// Immutable values for one SwiftUI rise, burst, and fade sequence.
 struct IParticleRiseAndBurstPlan: Identifiable {
+    /// The concrete transient plan identity.
     let id = UUID()
+    /// The TimelineView time origin.
     let startDate: Date
+    /// The launch origin below the canvas.
     let launchPoint: CGPoint
+    /// The burst center in canvas coordinates.
     let burstPoint: CGPoint
+    /// The launch shape side length in points.
     let launchSize: CGFloat
+    /// The launch travel duration in seconds.
     let launchDuration: TimeInterval
+    /// The lateral curve amplitude in points.
     let wobbleAmplitude: CGFloat
+    /// The initial lateral curve phase in radians.
     let wobblePhase: CGFloat
+    /// The package or custom launch shape.
     let launchShape: IParticleShape
+    /// The launch and burst particle color.
     let launchColor: IParticleColor
+    /// The fallback for unavailable custom image content.
     let fallbackShape: IParticleShape
+    /// The immutable burst particle plans.
     let particles: [IParticleParticlePlan]
+    /// The number of older samples drawn behind each particle.
     let trailSampleCount: Int
 
     /// The time after which this plan can no longer draw anything.
@@ -125,16 +148,19 @@ struct IParticleRiseAndBurstPlan: Identifiable {
         )
     }
 
+    /// Samples one closed floating-point range.
     private static func sample<Random: IParticleRandomSource>(_ range: ClosedRange<CGFloat>, random: inout Random) -> CGFloat {
         let unit = min(max(random.nextUnitInterval(), 0), 1)
         return range.lowerBound + (range.upperBound - range.lowerBound) * unit
     }
 
+    /// Samples one closed duration range.
     private static func sample<Random: IParticleRandomSource>(_ range: ClosedRange<TimeInterval>, random: inout Random) -> TimeInterval {
         let unit = TimeInterval(min(max(random.nextUnitInterval(), 0), 1))
         return range.lowerBound + (range.upperBound - range.lowerBound) * unit
     }
 
+    /// Samples one inclusive integer range.
     private static func sample<Random: IParticleRandomSource>(_ range: ClosedRange<Int>, random: inout Random) -> Int {
         guard range.lowerBound != range.upperBound else { return range.lowerBound }
         let count = range.upperBound - range.lowerBound + 1

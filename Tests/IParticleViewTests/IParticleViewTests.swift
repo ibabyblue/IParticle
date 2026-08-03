@@ -199,6 +199,127 @@ final class IParticleViewTests: XCTestCase {
         XCTAssertFalse(burstLayers.contains { $0 is CAShapeLayer })
     }
 
+    func testAtmospherePlaybackRunsUntilStopped() {
+        let mounted = makeMountedView(size: CGSize(width: 320, height: 640))
+        let playback = mounted.view.play(.atmosphere())
+
+        XCTAssertEqual(mounted.view.activePlaybackIDs, [playback.id])
+        mounted.view.stop(playback)
+        XCTAssertTrue(mounted.view.activePlaybackIDs.isEmpty)
+    }
+
+    func testResizeRebuildsAtmosphereWithoutChangingPlaybackIdentity() throws {
+        let mounted = makeMountedView(size: CGSize(width: 320, height: 640))
+        let playback = mounted.view.play(.atmosphere())
+
+        mounted.view.frame.size.width = 322
+        mounted.view.layoutIfNeeded()
+
+        XCTAssertEqual(mounted.view.activePlaybackIDs, [playback.id])
+        let container = try XCTUnwrap(mounted.view.layer.sublayers?.last)
+        XCTAssertEqual(container.bounds.width, 322, accuracy: 0.001)
+    }
+
+    func testResizeCancelsTransientButRetainsAtmosphere() {
+        let mounted = makeMountedView(size: CGSize(width: 320, height: 640))
+        let atmosphere = mounted.view.play(.atmosphere())
+        _ = mounted.view.play(.riseAndBurst())
+
+        mounted.view.frame.size.width = 322
+        mounted.view.layoutIfNeeded()
+
+        XCTAssertEqual(mounted.view.activePlaybackIDs, [atmosphere.id])
+    }
+
+    func testAtmosphereDoesNotEnableInteractionOrInstallGestures() {
+        let mounted = makeMountedView(size: CGSize(width: 320, height: 640))
+        _ = mounted.view.play(.atmosphere())
+
+        XCTAssertFalse(mounted.view.isUserInteractionEnabled)
+        XCTAssertTrue(mounted.view.gestureRecognizers?.isEmpty ?? true)
+    }
+
+    func testTwoAtmospheresRemainIndependent() {
+        let mounted = makeMountedView(size: CGSize(width: 320, height: 640))
+        let first = mounted.view.play(.atmosphere())
+        let second = mounted.view.play(.atmosphere())
+
+        XCTAssertEqual(mounted.view.activePlaybackIDs, [first.id, second.id])
+        mounted.view.stop(first)
+        XCTAssertEqual(mounted.view.activePlaybackIDs, [second.id])
+    }
+
+    func testStopAllClearsEveryAtmosphere() {
+        let mounted = makeMountedView(size: CGSize(width: 320, height: 640))
+        _ = mounted.view.play(.atmosphere())
+        _ = mounted.view.play(.atmosphere())
+
+        mounted.view.stopAll()
+
+        XCTAssertTrue(mounted.view.activePlaybackIDs.isEmpty)
+        XCTAssertTrue(mounted.view.pendingPlaybackIDs.isEmpty)
+    }
+
+    func testZeroBoundsQueuesAtmosphereUntilLayout() {
+        let view = IParticleView(
+            motionAccessibility: IParticleMotionAccessibilityStub()
+        )
+        let playback = view.play(.atmosphere())
+        XCTAssertEqual(view.pendingPlaybackIDs, [playback.id])
+
+        view.frame = CGRect(x: 0, y: 0, width: 320, height: 640)
+        view.layoutIfNeeded()
+
+        XCTAssertTrue(view.pendingPlaybackIDs.isEmpty)
+        XCTAssertEqual(view.activePlaybackIDs, [playback.id])
+    }
+
+    func testLeavingWindowClearsAtmosphere() {
+        let mounted = makeMountedView(size: CGSize(width: 320, height: 640))
+        _ = mounted.view.play(.atmosphere())
+
+        mounted.view.removeFromSuperview()
+
+        XCTAssertTrue(mounted.view.activePlaybackIDs.isEmpty)
+        XCTAssertTrue(mounted.view.pendingPlaybackIDs.isEmpty)
+    }
+
+    func testReduceMotionPreventsAtmospherePlayback() {
+        let motion = IParticleMotionAccessibilityStub(isReduceMotionEnabled: true)
+        let view = IParticleView(
+            frame: CGRect(x: 0, y: 0, width: 320, height: 640),
+            motionAccessibility: motion
+        )
+
+        _ = view.play(.atmosphere())
+
+        XCTAssertTrue(view.activePlaybackIDs.isEmpty)
+        XCTAssertTrue(view.pendingPlaybackIDs.isEmpty)
+    }
+
+    func testDisablingReduceMotionDoesNotRecreateAtmosphere() {
+        let motion = IParticleMotionAccessibilityStub()
+        let view = IParticleView(
+            frame: CGRect(x: 0, y: 0, width: 320, height: 640),
+            motionAccessibility: motion
+        )
+        _ = view.play(.atmosphere())
+
+        motion.isReduceMotionEnabled = true
+        NotificationCenter.default.post(
+            name: UIAccessibility.reduceMotionStatusDidChangeNotification,
+            object: nil
+        )
+        motion.isReduceMotionEnabled = false
+        NotificationCenter.default.post(
+            name: UIAccessibility.reduceMotionStatusDidChangeNotification,
+            object: nil
+        )
+
+        XCTAssertTrue(view.activePlaybackIDs.isEmpty)
+        XCTAssertTrue(view.pendingPlaybackIDs.isEmpty)
+    }
+
     private func makeMountedView(size: CGSize) -> (window: UIWindow, view: IParticleView) {
         let window = UIWindow(frame: CGRect(origin: .zero, size: size))
         let view = IParticleView(

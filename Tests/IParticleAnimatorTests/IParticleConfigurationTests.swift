@@ -59,4 +59,43 @@ final class IParticleConfigurationTests: XCTestCase {
         }
         XCTAssertEqual(configuration.burstParticleCountRange, 17...17)
     }
+
+    func testAtmosphereDefaultsMatchSwiftUIContract() {
+        let value = IParticleAtmosphereConfiguration()
+
+        XCTAssertEqual(
+            value.glowColor,
+            .init(red: 220 / 255, green: 70 / 255, blue: 105 / 255)
+        )
+        XCTAssertEqual(value.sparkleColors, [.white, .palePink])
+        XCTAssertEqual(value.sparkleDensity, 1)
+        XCTAssertEqual(value.bubbleDensity, 1)
+        XCTAssertEqual(value.glowIntensity, 1)
+        XCTAssertEqual(value.breathingDuration, 5)
+    }
+
+    func testAtmosphereResolutionIsIndependentAndSafe() {
+        let resolved = IParticleAtmosphereConfiguration(
+            sparkleColors: [],
+            sparkleDensity: .infinity,
+            bubbleDensity: -1,
+            glowIntensity: 9,
+            breathingDuration: .nan
+        ).resolved
+
+        XCTAssertEqual(resolved.sparkleColors, [.white])
+        XCTAssertEqual(resolved.sparkleDensity, 1)
+        XCTAssertEqual(resolved.bubbleDensity, 0)
+        XCTAssertEqual(resolved.glowIntensity, 2)
+        XCTAssertEqual(resolved.breathingDuration, 5)
+    }
+
+    func testAtmosphereFactoryStoresSwiftUIConfiguration() {
+        let effect = IParticleEffect.atmosphere(.init(glowIntensity: 1.5))
+
+        guard case let .atmosphere(configuration) = effect.storage else {
+            return XCTFail("Expected SwiftUI atmosphere storage")
+        }
+        XCTAssertEqual(configuration.glowIntensity, 1.5)
+    }
 }

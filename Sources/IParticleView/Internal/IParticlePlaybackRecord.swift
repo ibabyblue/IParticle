@@ -1,5 +1,13 @@
 import QuartzCore
 
+/// Stable values needed to rebuild one persistent UIKit atmosphere playback.
+struct IParticleAtmospherePlaybackState {
+    /// The finite configuration preserved for the playback lifetime.
+    let configuration: IParticleResolvedAtmosphereConfiguration
+    /// The scene seed reused after every positive-size layout change.
+    let seed: UInt64
+}
+
 /// Owns every Core Animation object and delayed action for one playback.
 final class IParticlePlaybackRecord {
     /// The public playback identity.
@@ -11,6 +19,9 @@ final class IParticlePlaybackRecord {
     /// The emitter created after the launch phase, when present.
     var emitterLayer: CAEmitterLayer?
 
+    /// Persistent atmosphere metadata, or `nil` for transient playbacks.
+    let atmosphereState: IParticleAtmospherePlaybackState?
+
     /// Delayed actions cancelled before layer removal.
     private var workItems: [DispatchWorkItem] = []
 
@@ -18,9 +29,14 @@ final class IParticlePlaybackRecord {
     private(set) var isCancelled = false
 
     /// Creates an active playback record.
-    init(playback: IParticlePlayback, containerLayer: CALayer) {
+    init(
+        playback: IParticlePlayback,
+        containerLayer: CALayer,
+        atmosphereState: IParticleAtmospherePlaybackState? = nil
+    ) {
         self.playback = playback
         self.containerLayer = containerLayer
+        self.atmosphereState = atmosphereState
     }
 
     /// Retains one cancelable delayed action.

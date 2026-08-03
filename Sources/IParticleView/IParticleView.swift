@@ -18,6 +18,9 @@ public final class IParticleView: UIView {
     /// Builds actual Core Animation layers.
     private let renderer = IParticleRiseAndBurstRenderer()
 
+    /// Builds persistent Core Animation atmosphere layers.
+    private let atmosphereRenderer = IParticleAtmosphereRenderer()
+
     /// The last size accepted as this playback canvas.
     private var lastCanvasSize: CGSize
 
@@ -58,6 +61,7 @@ public final class IParticleView: UIView {
         configureView()
     }
 
+    /// Removes lifecycle observers when the view is released.
     deinit {
         NotificationCenter.default.removeObserver(self)
     }
@@ -108,7 +112,7 @@ public final class IParticleView: UIView {
         super.layoutSubviews()
         let newSize = bounds.size
         if materiallyDiffers(newSize, from: lastCanvasSize) {
-            stopAll()
+            reconcileRecordsForSizeChange(newSize)
         }
         lastCanvasSize = newSize
         flushPendingIfPossible()
@@ -177,6 +181,36 @@ public final class IParticleView: UIView {
                 self?.stop(finishedPlayback)
             }
             records.append(record)
+        case let .atmosphere(configuration):
+            let state = IParticleAtmospherePlaybackState(
+                configuration: configuration.resolved,
+                seed: UInt64.random(in: UInt64.min...UInt64.max)
+            )
+            records.append(
+                atmosphereRenderer.start(
+                    playback: playback,
+                    state: state,
+                    canvasSize: bounds.size,
+                    in: layer
+                )
+            )
+        }
+    }
+
+    /// Cancels transient records and rebuilds persistent atmosphere records.
+    private func reconcileRecordsForSizeChange(_ newSize: CGSize) {
+        guard newSize.width.isFinite,
+              newSize.height.isFinite,
+              newSize.width > 0,
+              newSize.height > 0 else {
+            stopAll()
+            return
+        }
+        let transient = records.filter { $0.atmosphereState == nil }
+        records.removeAll { $0.atmosphereState == nil }
+        transient.forEach { $0.cancel() }
+        records.forEach {
+            atmosphereRenderer.rebuild(record: $0, canvasSize: newSize)
         }
     }
 

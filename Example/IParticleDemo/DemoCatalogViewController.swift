@@ -1,7 +1,9 @@
 import SwiftUI
 import UIKit
 
+/// Hosts the independent UIKit and SwiftUI renderer examples in separate tabs.
 final class DemoCatalogViewController: UITabBarController {
+    /// Creates both renderer tabs with stable user-facing titles.
     override func viewDidLoad() {
         super.viewDidLoad()
 

@@ -10,10 +10,19 @@ struct IParticleCanvas<Trigger: Equatable>: View {
         TimelineView(
             .animation(
                 minimumInterval: nil,
-                paused: model.activePlans.isEmpty || model.isPaused
+                paused: !model.hasRenderablePlans || model.isPaused
             )
         ) { timeline in
-            Canvas { graphics, _ in
+            Canvas { graphics, canvasSize in
+                if let plan = model.atmospherePlan {
+                    let elapsed = timeline.date.timeIntervalSince(plan.startDate)
+                    let snapshot = IParticleAtmosphereSimulation.snapshot(
+                        for: plan,
+                        canvasSize: canvasSize,
+                        elapsed: elapsed
+                    )
+                    IParticleAtmosphereCanvasRenderer.draw(snapshot, in: &graphics)
+                }
                 for plan in model.activePlans {
                     let elapsed = timeline.date.timeIntervalSince(plan.startDate)
                     let snapshot = IParticleSimulation.snapshot(for: plan, elapsed: elapsed)

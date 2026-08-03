@@ -1,14 +1,21 @@
 import IParticleAnimator
 import SwiftUI
 
+/// Demonstrates declarative SwiftUI transient and atmosphere rendering.
 struct SwiftUIParticleDemoView: View {
+    /// The package shape choices exposed by the demo picker.
     private enum DemoShape: String, CaseIterable, Identifiable {
+        /// The heart particle shape.
         case heart = "Heart"
+        /// The circle particle shape.
         case circle = "Circle"
+        /// The star particle shape.
         case star = "Star"
 
+        /// The stable picker identity.
         var id: Self { self }
 
+        /// The package particle shape represented by this choice.
         var particleShape: IParticleShape {
             switch self {
             case .heart: return .heart
@@ -18,13 +25,22 @@ struct SwiftUIParticleDemoView: View {
         }
     }
 
+    /// The shape selected for transient particles.
     @State private var selectedShape = DemoShape.heart
+    /// The caller-owned event value for transient playback.
     @State private var trigger = 0
+    /// Whether the declarative continuous atmosphere is active.
+    @State private var atmosphereIsActive = false
 
+    /// The layered atmosphere background and foreground controls.
     var body: some View {
         ZStack(alignment: .bottom) {
             Color(red: 0.07, green: 0.08, blue: 0.14)
                 .ignoresSafeArea()
+                .particleAnimation(
+                    .atmosphere(),
+                    trigger: atmosphereIsActive
+                )
 
             VStack(spacing: 14) {
                 Text(DemoScenario.swiftUI.title)
@@ -49,6 +65,11 @@ struct SwiftUIParticleDemoView: View {
                     .buttonStyle(.borderedProminent)
                     .tint(.pink)
                     .accessibilityIdentifier("swiftui.rapid")
+
+                Toggle("Atmosphere", isOn: $atmosphereIsActive)
+                    .tint(.pink)
+                    .foregroundStyle(.white)
+                    .accessibilityIdentifier("swiftui.atmosphere.active")
             }
             .padding(24)
         }
@@ -63,6 +84,7 @@ struct SwiftUIParticleDemoView: View {
         )
     }
 
+    /// Schedules three independent transient trigger increments.
     private func playRapidly() {
         for offset in 0..<3 {
             DispatchQueue.main.asyncAfter(deadline: .now() + Double(offset) * 0.12) {

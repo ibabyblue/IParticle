@@ -26,6 +26,10 @@ public struct IParticleColor: Equatable {
     public static let pink = IParticleColor(red: 1, green: 122 / 255, blue: 170 / 255)
     /// The default purple accent.
     public static let purple = IParticleColor(red: 194 / 255, green: 110 / 255, blue: 232 / 255)
+    /// A neutral white used by glowing atmosphere sparkles.
+    public static let white = IParticleColor(red: 1, green: 1, blue: 1)
+    /// A pale pink atmosphere sparkle color, equivalent to `#FFE8F2`.
+    public static let palePink = IParticleColor(red: 1, green: 232 / 255, blue: 242 / 255)
 
     /// The SwiftUI color resolved from the stored components.
     var color: Color {

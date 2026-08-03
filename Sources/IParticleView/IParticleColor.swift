@@ -57,6 +57,16 @@ public struct IParticleColor: Equatable {
         blue: 232 / 255
     )
 
+    /// A neutral white used by glowing atmosphere sparkles.
+    public static let white = IParticleColor(red: 1, green: 1, blue: 1)
+
+    /// A pale pink atmosphere sparkle color, equivalent to `#FFE8F2`.
+    public static let palePink = IParticleColor(
+        red: 1,
+        green: 232 / 255,
+        blue: 242 / 255
+    )
+
     /// The UIKit color resolved from these sRGB components.
     var uiColor: UIColor {
         UIColor(red: red, green: green, blue: blue, alpha: alpha)

@@ -1,7 +1,9 @@
 import UIKit
 
 @main
+/// Configures the demo application's scene-based lifecycle.
 final class AppDelegate: UIResponder, UIApplicationDelegate {
+    /// Accepts application launch without additional runtime services.
     func application(
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
@@ -9,6 +11,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         true
     }
 
+    /// Creates the default scene configuration backed by ``SceneDelegate``.
     func application(
         _ application: UIApplication,
         configurationForConnecting connectingSceneSession: UISceneSession,

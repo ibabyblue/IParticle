@@ -10,6 +10,7 @@ Native particle animation for iOS with two independent Swift Package products: a
 ## Features
 
 - A shape rises from a random horizontal position below the view, bursts in the upper portion, scatters, and fades
+- A transparent continuous atmosphere combines drifting dots and four-point sparkles, floating edge bubbles, and breathing rose glows
 - Independent UIKit and SwiftUI implementations with no shared runtime target
 - UIKit uses `CAEmitterLayer` and returns handles for targeted or complete cancellation
 - SwiftUI uses `TimelineView` and `Canvas` with an `Equatable` trigger—no controller or UIKit bridge
@@ -19,7 +20,7 @@ Native particle animation for iOS with two independent Swift Package products: a
 - Reduce Motion suppresses playback and lifecycle transitions clear active effects
 - No third-party dependencies and no runtime network access
 
-The products implement the same rise-and-burst concept independently. Pixel-for-pixel or frame-for-frame parity is not promised.
+The products implement the same effect families independently. Pixel-for-pixel or frame-for-frame parity is not promised.
 
 ## Requirements
 
@@ -41,7 +42,7 @@ To add the package in `Package.swift`, declare the dependency:
 dependencies: [
     .package(
         url: "https://github.com/ibabyblue/IParticle.git",
-        from: "0.1.0"
+        from: "0.2.0"
     )
 ]
 ```
@@ -60,7 +61,7 @@ targets: [
 ]
 ```
 
-The current release is `0.1.0`.
+The current release is `0.2.0`.
 
 ## UIKit
 
@@ -77,6 +78,9 @@ let playback = particleView.play(
 
 particleView.stop(playback) // targeted cancellation
 particleView.stopAll()      // cancel everything owned by this view
+
+let atmosphere = particleView.play(.atmosphere())
+particleView.stop(atmosphere)
 ```
 
 `IParticleView` is transparent, ignores touches, and uses its own bounds as the animation canvas. It animates the rising shape with Core Animation and owns the scattered particles in a real point-mode `CAEmitterLayer`.
@@ -89,6 +93,7 @@ import SwiftUI
 
 struct CelebrationView: View {
     @State private var trigger = 0
+    @State private var atmosphereIsActive = false
 
     var body: some View {
         Button("Celebrate") { trigger += 1 }
@@ -97,11 +102,30 @@ struct CelebrationView: View {
                 .riseAndBurst(.init(launchShape: .heart, burstShape: .star)),
                 trigger: trigger
             )
+            .particleAnimation(
+                .atmosphere(),
+                trigger: atmosphereIsActive
+            )
     }
 }
 ```
 
-The initial trigger registers without playing. Every later distinct value starts one effect. The modifier overlays a noninteractive `Canvas`; no `UIViewRepresentable`, display link, or public controller is involved.
+For rise-and-burst, the initial trigger registers without playing and every later distinct value starts one effect. Atmosphere uses the Bool-specific overload: initial `true` starts after positive layout, `false` stops it, and equal values do nothing. Calling atmosphere with a non-Bool trigger is a safe no-op. The modifier overlays a hit-testing-disabled, accessibility-hidden `Canvas`; no `UIViewRepresentable`, display link, public controller, or interaction handling is involved.
+
+## Atmosphere Configuration
+
+Both products define their own `IParticleAtmosphereConfiguration` with the same public fields:
+
+| Property | Default | Resolution |
+|---|---:|---:|
+| `glowColor` | `#DC4669` | finite package color |
+| `sparkleColors` | white, pale pink | empty becomes white |
+| `sparkleDensity` | `1` | `0...3` |
+| `bubbleDensity` | `1` | `0...3` |
+| `glowIntensity` | `1` | `0...2` |
+| `breathingDuration` | `5` seconds | `2...20` seconds |
+
+Sparkle count is `floor(canvasArea / 4500 × sparkleDensity)`, capped at 320. Bubble count is `floor((10 + canvasArea / 40000) × bubbleDensity)`, capped at 32. Zero density omits that element family. Atmosphere draws on a transparent canvas so underlying business UI remains visible. Bubble color stays transparent through radius `0...0.85`, then increases linearly to its strongest value at the `1.0` boundary; no separate outline is drawn. Edge glows tint underlying content without making the overlay opaque, and the overlay never handles touches.
 
 ## Shapes and Defaults
 
@@ -114,11 +138,12 @@ UIKit custom shapes use `UIImage`, SF Symbols, or bundled assets. SwiftUI custom
 ## Lifecycle and Accessibility
 
 - Zero-size playback requests remain ordered until a positive layout is available.
-- A width or height change greater than one point clears plans based on old coordinates.
+- A width or height change greater than one point clears transient rise-and-burst plans based on old coordinates.
+- UIKit rebuilds active atmosphere layers under the same `IParticlePlayback`; SwiftUI rebuilds its active atmosphere with the same seed.
 - UIKit stops when its view leaves the window or the application resigns active.
 - SwiftUI clears on disappearance or an inactive scene.
 - Reduce Motion makes new playback a no-op and clears active motion when enabled.
-- Returning to the foreground or disabling Reduce Motion never replays an old event.
+- Lifecycle cleanup removes atmosphere as well as transient work. Returning to the foreground or disabling Reduce Motion never replays it: call UIKit `play` again or make a fresh SwiftUI `false → true` transition.
 
 ## Documentation
 
@@ -133,7 +158,7 @@ The offline `Example` app labels its tabs **UIKit · CAEmitterLayer** and **Swif
 
 ## Scope
 
-The initial implementation contains the rise-and-burst family only. The generic effect and shape APIs leave room for additional particle behaviors, such as falling rain, without encoding one motion pattern in the package name.
+The package currently contains rise-and-burst and atmosphere families. UIKit/Core Animation and SwiftUI/Canvas own independent configurations, plans, and renderers; exact visual parity is not a contract.
 
 ## License
 

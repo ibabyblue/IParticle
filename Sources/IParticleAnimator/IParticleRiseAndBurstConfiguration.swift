@@ -133,20 +133,36 @@ public struct IParticleRiseAndBurstConfiguration {
 
 /// Renderer-safe SwiftUI configuration values.
 struct IParticleResolvedRiseAndBurstConfiguration {
+    /// The finite launch shape.
     let launchShape: IParticleShape
+    /// The finite burst shape.
     let burstShape: IParticleShape
+    /// The built-in fallback for unavailable custom content.
     let fallbackShape: IParticleShape
+    /// The nonempty particle palette.
     let colors: [IParticleColor]
+    /// The normalized launch horizontal interval.
     let spawnXRange: ClosedRange<CGFloat>
+    /// The normalized burst vertical interval.
     let burstYRange: ClosedRange<CGFloat>
+    /// The launch side-length interval in points.
     let launchSizeRange: ClosedRange<CGFloat>
+    /// The launch-duration interval in seconds.
     let launchDurationRange: ClosedRange<TimeInterval>
+    /// The lateral curve amplitude interval in points.
     let wobbleAmplitudeRange: ClosedRange<CGFloat>
+    /// The inclusive burst particle-count interval.
     let burstParticleCountRange: ClosedRange<Int>
+    /// The particle side-length interval in points.
     let particleSizeRange: ClosedRange<CGFloat>
+    /// The initial particle-speed interval in points per second.
     let burstSpeedRange: ClosedRange<CGFloat>
+    /// The downward acceleration in points per second squared.
     let gravity: CGFloat
+    /// The nonnegative per-second velocity drag coefficient.
     let drag: CGFloat
+    /// The particle-lifetime interval in seconds.
     let particleLifetimeRange: ClosedRange<TimeInterval>
+    /// The bounded number of trail samples per particle.
     let trailSampleCount: Int
 }

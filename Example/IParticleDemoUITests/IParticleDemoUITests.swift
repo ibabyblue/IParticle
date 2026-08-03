@@ -1,19 +1,27 @@
 import XCTest
 import UIKit
 
+/// Exercises public controls and visible rendering in the offline demo app.
 final class IParticleDemoUITests: XCTestCase {
+    /// Triggers transient and atmosphere controls in both renderer tabs.
     func testBothIndependentRendererExamplesCanTrigger() {
         let app = XCUIApplication()
         app.launch()
 
         XCTAssertTrue(app.staticTexts["UIKit · CAEmitterLayer"].waitForExistence(timeout: 3))
         app.buttons["uikit.play"].tap()
+        XCTAssertTrue(app.buttons["uikit.atmosphere.start"].waitForExistence(timeout: 3))
+        app.buttons["uikit.atmosphere.start"].tap()
+        app.buttons["uikit.atmosphere.stop"].tap()
 
         app.tabBars.buttons["SwiftUI · Canvas"].tap()
         XCTAssertTrue(app.staticTexts["SwiftUI · Canvas"].waitForExistence(timeout: 3))
         app.buttons["swiftui.play"].tap()
+        XCTAssertTrue(app.switches["swiftui.atmosphere.active"].waitForExistence(timeout: 3))
+        app.switches["swiftui.atmosphere.active"].tap()
     }
 
+    /// Confirms a SwiftUI transient trigger materially changes rendered pixels.
     func testSwiftUIPlayRendersVisibleAnimation() throws {
         let app = XCUIApplication()
         app.launch()
@@ -36,6 +44,7 @@ final class IParticleDemoUITests: XCTestCase {
         )
     }
 
+    /// Counts pixels whose combined RGB change exceeds the visibility threshold.
     private func changedPixelCount(
         before: XCUIScreenshot,
         after: XCUIScreenshot
@@ -66,6 +75,7 @@ final class IParticleDemoUITests: XCTestCase {
         return count
     }
 
+    /// Renders one screenshot image into deterministic premultiplied RGBA bytes.
     private func rgbaBytes(from image: CGImage) throws -> [UInt8] {
         var bytes = [UInt8](
             repeating: 0,
