@@ -42,7 +42,7 @@ To add the package in `Package.swift`, declare the dependency:
 dependencies: [
     .package(
         url: "https://github.com/ibabyblue/IParticle.git",
-        from: "0.2.0"
+        from: "0.2.1"
     )
 ]
 ```
@@ -161,7 +161,7 @@ Both products define their own `IParticleAtmosphereConfiguration` with the same 
 | `glowIntensity` | `1` | `0...2` |
 | `breathingDuration` | `5` seconds | `2...20` seconds |
 
-Sparkle count is `floor(canvasArea / 4500 × sparkleDensity)`, capped at 320. Bubble count is `floor((10 + canvasArea / 40000) × bubbleDensity)`, capped at 32. Zero density omits that element family. Atmosphere draws on a transparent canvas so underlying business UI remains visible. Bubble color stays transparent through radius `0...0.85`, then increases linearly to its strongest value at the `1.0` boundary; no separate outline is drawn. Edge glows tint underlying content without making the overlay opaque, and the overlay never handles touches.
+Sparkle count is `floor(canvasArea / 4500 × sparkleDensity)`, capped at 320. Bubble count is `floor((10 + canvasArea / 40000) × bubbleDensity)`, capped at 32. Zero density omits that element family. Atmosphere draws on a transparent canvas so underlying business UI remains visible. Bubble color stays transparent through radius `0...0.85`, then increases linearly to its strongest value at the `1.0` boundary; no separate outline is drawn. Edge-glow opacity combines `glowColor.alpha`, the gradient-stop alpha, `glowIntensity`, and the breathing animation opacity. Edge glows tint underlying content without making the overlay opaque, and the overlay never handles touches.
 
 ## Shapes and Defaults
 

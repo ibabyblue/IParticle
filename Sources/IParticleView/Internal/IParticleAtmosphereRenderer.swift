@@ -357,7 +357,7 @@ final class IParticleAtmosphereRenderer {
             red: value.red,
             green: value.green,
             blue: value.blue,
-            alpha: clamp(alpha)
+            alpha: clamp(value.alpha * alpha)
         ).cgColor
     }
 

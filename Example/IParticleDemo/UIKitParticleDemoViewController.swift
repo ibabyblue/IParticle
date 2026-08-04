@@ -126,7 +126,18 @@ final class UIKitParticleDemoViewController: UIViewController {
     /// Starts one atmosphere and ignores repeated starts until it is stopped.
     @objc private func startAtmosphere() {
         guard atmospherePlayback == nil else { return }
-        atmospherePlayback = particleView.play(.atmosphere())
+        atmospherePlayback = particleView.play(
+            .atmosphere(
+                .init(
+                    glowColor: IParticleColor(
+                        red: 220 / 255,
+                        green: 70 / 255,
+                        blue: 105 / 255,
+                        alpha: 0.1
+                    )
+                )
+            )
+        )
     }
 
     /// Stops only the stored atmosphere playback.

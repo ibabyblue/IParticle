@@ -38,7 +38,16 @@ struct SwiftUIParticleDemoView: View {
             Color(red: 0.07, green: 0.08, blue: 0.14)
                 .ignoresSafeArea()
                 .particleAnimation(
-                    .atmosphere(),
+                    .atmosphere(
+                        .init(
+                            glowColor: IParticleColor(
+                                red: 220 / 255,
+                                green: 70 / 255,
+                                blue: 105 / 255,
+                                alpha: 0.1
+                            )
+                        )
+                    ),
                     trigger: atmosphereIsActive
                 )
 

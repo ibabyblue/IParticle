@@ -108,6 +108,35 @@ final class IParticleAtmosphereRendererTests: XCTestCase {
         }
     }
 
+    func testEdgeGlowGradientPreservesConfiguredColorAlpha() throws {
+        let recipe = IParticleAtmosphereRecipe.make(
+            configuration: IParticleAtmosphereConfiguration(
+                glowColor: IParticleColor(
+                    red: 220 / 255,
+                    green: 70 / 255,
+                    blue: 105 / 255,
+                    alpha: 0.1
+                ),
+                sparkleDensity: 0,
+                bubbleDensity: 0
+            ).resolved,
+            canvasSize: CGSize(width: 100, height: 100),
+            seed: 42
+        )
+        let container = IParticleAtmosphereRenderer().makeContainerLayer(
+            recipe: recipe
+        )
+        let glows = try XCTUnwrap(
+            container.sublayers?.first { $0.name == "IParticle.atmosphere.glows" }
+        )
+        let bottom = try XCTUnwrap(glows.sublayers?.first as? CAGradientLayer)
+        let alphas = try XCTUnwrap(bottom.colors).map {
+            ($0 as! CGColor).alpha
+        }
+
+        XCTAssertEqual(try XCTUnwrap(alphas.last), 0.1, accuracy: 0.001)
+    }
+
     func testGlowIntensityIsAppliedOnceByBreathingOpacity() throws {
         let recipe = IParticleAtmosphereRecipe.make(
             configuration: IParticleAtmosphereConfiguration(
