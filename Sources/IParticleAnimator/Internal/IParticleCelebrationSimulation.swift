@@ -12,7 +12,12 @@ enum IParticleCelebrationSimulation {
         guard time.isFinite, time > 0, time < plan.duration,
               size.width.isFinite, size.height.isFinite,
               size.width > 0, size.height > 0 else { return .init() }
-        var frame = IParticleCelebrationFrameSnapshot()
+        var frame = IParticleCelebrationFrameSnapshot(
+            backdropBounds: CGRect(origin: .zero, size: size),
+            backdropOpacity: plan.backdropOpacity * (plan.reduceMotion
+                ? sin(.pi * time / plan.duration)
+                : smoothstep(time / 0.25) * smoothstep((plan.duration - time) / 0.65))
+        )
         if plan.reduceMotion {
             for star in IParticleCelebrationPlan.reducedStars {
                 frame.elements.append(.init(

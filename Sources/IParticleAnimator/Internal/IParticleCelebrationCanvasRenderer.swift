@@ -2,6 +2,12 @@ import SwiftUI
 
 /// Paints ordered celebration snapshots without owning timing or playback state.
 enum IParticleCelebrationCanvasRenderer {
+    /// Fills the shared canvas beneath all particles, without filters or separate layers.
+    static func drawBackdrop(_ snapshot: IParticleCelebrationFrameSnapshot, in context: inout GraphicsContext) {
+        guard snapshot.backdropOpacity > 0 else { return }
+        context.fill(Path(snapshot.backdropBounds), with: .color(.black.opacity(snapshot.backdropOpacity)))
+    }
+
     /// Draws cached star/light artwork and curved trails without per-particle filtered layers.
     static func draw(_ snapshot: IParticleCelebrationFrameSnapshot, in context: inout GraphicsContext) {
         guard let atlas = IParticleCelebrationSpriteAtlas.shared else {

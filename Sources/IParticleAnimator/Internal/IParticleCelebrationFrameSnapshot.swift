@@ -2,7 +2,11 @@ import CoreGraphics
 
 /// Ordered, fully resolved drawing elements for one celebration frame.
 struct IParticleCelebrationFrameSnapshot: Equatable {
-    /// Painter-order elements; an empty array represents a transparent frame.
+    /// Modified-view bounds covered by the backdrop; zero for invalid or expired frames.
+    var backdropBounds: CGRect = .zero
+    /// Resolved black opacity for this instant; zero omits backdrop drawing.
+    var backdropOpacity: Double = 0
+    /// Painter-order particles, drawn above the optional backdrop.
     var elements: [IParticleCelebrationElement] = []
 }
 

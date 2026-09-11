@@ -48,7 +48,7 @@ struct CelebrationDemoView: View {
         .foregroundStyle(darkBackground ? .white : .black)
         .overlay {
             Color.clear
-                .particleAnimation(.celebration(), trigger: trigger)
+                .particleAnimation(.celebration(.init(backdropOpacity: 0.25)), trigger: trigger)
                 .ignoresSafeArea()
         }
     }

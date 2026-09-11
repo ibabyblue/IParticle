@@ -15,6 +15,15 @@ struct IParticleCanvas<Trigger: Equatable>: View {
             )
         ) { timeline in
             Canvas { graphics, canvasSize in
+                let celebration = model.celebrationPlan.map { plan in
+                    IParticleCelebrationSimulation.snapshot(
+                        for: plan, canvasSize: canvasSize,
+                        elapsed: timeline.date.timeIntervalSince(plan.startDate)
+                    )
+                }
+                if let celebration {
+                    IParticleCelebrationCanvasRenderer.drawBackdrop(celebration, in: &graphics)
+                }
                 if let plan = model.atmospherePlan {
                     let elapsed = timeline.date.timeIntervalSince(plan.startDate)
                     let snapshot = IParticleAtmosphereSimulation.snapshot(
@@ -33,13 +42,8 @@ struct IParticleCanvas<Trigger: Equatable>: View {
                         in: &graphics
                     )
                 }
-                if let plan = model.celebrationPlan {
-                    let snapshot = IParticleCelebrationSimulation.snapshot(
-                        for: plan,
-                        canvasSize: canvasSize,
-                        elapsed: timeline.date.timeIntervalSince(plan.startDate)
-                    )
-                    IParticleCelebrationCanvasRenderer.draw(snapshot, in: &graphics)
+                if let celebration {
+                    IParticleCelebrationCanvasRenderer.draw(celebration, in: &graphics)
                 }
             }
         }

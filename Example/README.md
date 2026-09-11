@@ -6,6 +6,11 @@ This offline iOS 15 example presents both independent package products and a cel
 - **SwiftUI · Canvas** attaches `particleAnimation(_:trigger:)` to native SwiftUI views, changes an event trigger for transient playback, and uses an Atmosphere Toggle for declarative continuous activation.
 - **Celebration** previews the SwiftUI `.celebration()` effect. Tap **Replay celebration** for the 4.2-second sequence; tap again during playback to restart. **Dark background** tests contrast. Enabling **Settings → Accessibility → Motion → Reduce Motion** in the simulator selects the 0.8-second stationary-star fade; the page labels the active mode.
 
+The Celebration example uses `.celebration(.init(backdropOpacity: 0.25))` to dim
+the page beneath the particles during playback and restore it afterward. The
+package default remains transparent. Dimming and particles share the same clock
+and Reduce Motion fallback; the controls remain interactive throughout.
+
 The optional launch argument `--celebration-preview` opens the celebration tab directly.
 
 Both screens select heart, circle, or star shapes. Atmosphere uses a transparent overlay above each demo background, remains behind the controls, and never intercepts touches. Their source files import only the product they demonstrate; `DemoCatalogViewController` is the application-level host that embeds the SwiftUI screen. Package sources contain no bridge between the renderers, and exact visual parity is not guaranteed.

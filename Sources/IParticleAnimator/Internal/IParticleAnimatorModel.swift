@@ -114,13 +114,13 @@ final class IParticleAnimatorModel<Trigger: Equatable>: ObservableObject {
             )
             activePlans.append(plan)
             scheduleExpiry(id: plan.id, duration: plan.totalDuration)
-        case .celebration:
+        case .celebration(let configuration):
             if let previous = celebrationPlan {
                 expiryTasks.removeValue(forKey: previous.id)?.cancel()
             }
             _ = IParticleCelebrationSpriteAtlas.shared
             let plan = IParticleCelebrationPlan(
-                startDate: Date(), reduceMotion: reduceMotionEnabled
+                startDate: Date(), reduceMotion: reduceMotionEnabled, configuration: configuration
             )
             celebrationPlan = plan
             scheduleExpiry(id: plan.id, duration: plan.duration)

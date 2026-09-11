@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 - 2026-09-11
+
+- Add `IParticleCelebrationConfiguration.backdropOpacity` for optional black dimming beneath the SwiftUI particle canvas, defaulting to transparent and clamped to `0...1`.
+- Share backdrop fade, restart, geometry, accessibility, and cleanup with the celebration timeline; particle choreography remains unchanged.
+- Enable a `0.25` backdrop in the offline Celebration example and verify visible dimming and restoration.
+
 ## 0.3.0 - 2026-09-11
 
 - Add SwiftUI `.celebration()` with a continuous 4.2-second sequence of tapered meteors, irregular fireworks with random local secondary bursts, and scattered twinkling star remnants, restartable event playback, and a 0.8-second reduced-motion fade.

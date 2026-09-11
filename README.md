@@ -43,7 +43,7 @@ To add the package in `Package.swift`, declare the dependency:
 dependencies: [
     .package(
         url: "https://github.com/ibabyblue/IParticle.git",
-        from: "0.3.0"
+        from: "0.4.0"
     )
 ]
 ```
@@ -184,7 +184,10 @@ and the Example app's **Celebration** tab.
 BusinessContent()
     .overlay {
         Color.clear
-            .particleAnimation(.celebration(), trigger: purchaseSuccessEvent)
+            .particleAnimation(
+                .celebration(.init(backdropOpacity: 0.25)),
+                trigger: purchaseSuccessEvent
+            )
             .ignoresSafeArea()
     }
 ```
@@ -194,7 +197,14 @@ value does not play. Each primary explosion leaves 26–34 stars and produces 5�
 nearby secondary points, each with 10–15 smaller stars. All particles expand
 naturally; the effect does not force a full-screen distribution.
 
-The transparent overlay passes touches through. Its host must remain mounted for
+`IParticleCelebrationConfiguration.backdropOpacity` controls optional black dimming
+beneath the particles. It defaults to `0`, clamps finite values to `0...1`, and
+uses `0` for non-finite values. The backdrop fades in over 0.25 seconds and out
+over the last 0.65 seconds; Reduce Motion shares the stars' 0.8-second fade.
+It covers the modified view's bounds and follows the same restart and cleanup
+rules as the particles. Configuration changes apply on the next trigger.
+
+The overlay passes touches through. Its host must remain mounted for
 the 4.2-second playback: applications that dismiss their purchase page should own
 the overlay above that page. Purchase verification, navigation, and host cleanup
 remain application responsibilities. Cached star and glow artwork reduces drawing

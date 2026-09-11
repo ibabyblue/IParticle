@@ -5,6 +5,76 @@ import XCTest
 /// Verifies celebration events, continuous choreography, and accessibility.
 @MainActor
 final class IParticleCelebrationTests: XCTestCase {
+    /// Invalid opacity safely resolves and dimming never changes particle choreography.
+    func testBackdropClampingAndParticleIndependence() {
+        let size = CGSize(width: 390, height: 844)
+        let baseline = IParticleCelebrationPlan(startDate: .distantPast, reduceMotion: false, seed: 42)
+        let particles = IParticleCelebrationSimulation.snapshot(for: baseline, canvasSize: size, elapsed: 1).elements
+        for (input, expected) in [(Double.nan, 0.0), (.infinity, 0), (-.infinity, 0), (-0.2, 0), (1.5, 1), (0.25, 0.25)] {
+            let plan = IParticleCelebrationPlan(startDate: .distantPast, reduceMotion: false, seed: 42,
+                                              configuration: .init(backdropOpacity: input))
+            let frame = IParticleCelebrationSimulation.snapshot(for: plan, canvasSize: size, elapsed: 1)
+            XCTAssertEqual(frame.backdropOpacity, expected)
+            XCTAssertEqual(frame.elements, particles)
+            XCTAssertEqual(IParticleCelebrationSimulation.snapshot(for: plan, canvasSize: .zero, elapsed: 1), .init())
+        }
+    }
+
+    /// Reduced Motion shares the stars' gentle fade and lifecycle cancellation.
+    func testReducedBackdropAndPendingLifecycle() throws {
+        let model = IParticleAnimatorModel(initialTrigger: 0)
+        model.setReduceMotionEnabled(true)
+        model.observe(trigger: 1, effect: .celebration(.init(backdropOpacity: 0.25)))
+        XCTAssertNil(model.celebrationPlan)
+        let size = CGSize(width: 320, height: 568)
+        model.updateCanvasSize(size)
+        let plan = try XCTUnwrap(model.celebrationPlan)
+        let peak = IParticleCelebrationSimulation.snapshot(for: plan, canvasSize: size, elapsed: 0.4)
+        XCTAssertEqual(peak.backdropOpacity, 0.25, accuracy: 0.0001)
+        for time in [0.1, 0.3, 0.6] {
+            let frame = IParticleCelebrationSimulation.snapshot(for: plan, canvasSize: size, elapsed: time)
+            XCTAssertEqual(frame.backdropOpacity, try XCTUnwrap(frame.elements.first).opacity * 0.25, accuracy: 0.0001)
+        }
+        XCTAssertEqual(IParticleCelebrationSimulation.snapshot(for: plan, canvasSize: size, elapsed: 0.8), .init())
+        model.setSceneActive(false)
+        XCTAssertNil(model.celebrationPlan)
+        XCTAssertEqual(model.expiryTaskCount, 0)
+        model.setSceneActive(true)
+        XCTAssertNil(model.celebrationPlan)
+        model.observe(trigger: 2, effect: .celebration(.init(backdropOpacity: 0.25)))
+        model.updateCanvasSize(CGSize(width: 390, height: 844))
+        XCTAssertNil(model.celebrationPlan)
+        model.observe(trigger: 3, effect: .celebration(.init(backdropOpacity: 0.25)))
+        model.setReduceMotionEnabled(false)
+        XCTAssertNil(model.celebrationPlan)
+        model.clear()
+    }
+
+    /// Caller-selected dimming follows the same clock and bounds as the particles.
+    func testConfiguredBackdropFadesWithPlaybackAndDefaultsToTransparent() throws {
+        let model = IParticleAnimatorModel(initialTrigger: 0)
+        let size = CGSize(width: 390, height: 844)
+        model.updateCanvasSize(size)
+        model.observe(trigger: 1, effect: .celebration(.init(backdropOpacity: 0.25)))
+        let plan = try XCTUnwrap(model.celebrationPlan)
+        let start = IParticleCelebrationSimulation.snapshot(for: plan, canvasSize: size, elapsed: 0)
+        let entry = IParticleCelebrationSimulation.snapshot(for: plan, canvasSize: size, elapsed: 0.125)
+        let peak = IParticleCelebrationSimulation.snapshot(for: plan, canvasSize: size, elapsed: 1)
+        let exit = IParticleCelebrationSimulation.snapshot(for: plan, canvasSize: size, elapsed: 3.875)
+        let end = IParticleCelebrationSimulation.snapshot(for: plan, canvasSize: size, elapsed: 4.2)
+        XCTAssertEqual(start.backdropOpacity, 0)
+        XCTAssertEqual(entry.backdropOpacity, 0.125, accuracy: 0.0001)
+        XCTAssertEqual(peak.backdropOpacity, 0.25)
+        XCTAssertEqual(peak.backdropBounds, CGRect(origin: .zero, size: size))
+        XCTAssertEqual(exit.backdropOpacity, 0.125, accuracy: 0.0001)
+        XCTAssertEqual(end.backdropOpacity, 0)
+        model.observe(trigger: 2, effect: .celebration())
+        XCTAssertEqual(IParticleCelebrationSimulation.snapshot(
+            for: try XCTUnwrap(model.celebrationPlan), canvasSize: size, elapsed: 1
+        ).backdropOpacity, 0)
+        model.clear()
+    }
+
     /// Initial registration is silent; each later event restarts one celebration.
     func testCelebrationRestartsWithoutAccumulatingPlayback() throws {
         _ = Color.clear.particleAnimation(.celebration(), trigger: 0)

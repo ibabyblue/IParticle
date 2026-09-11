@@ -13,6 +13,10 @@ final class IParticleDemoUITests: XCTestCase {
         let play = app.buttons["celebration.play"]
         XCTAssertTrue(play.waitForExistence(timeout: 3))
         let before = app.screenshot()
+        let initialAttachment = XCTAttachment(screenshot: before)
+        initialAttachment.name = "Celebration - before playback"
+        initialAttachment.lifetime = .keepAlways
+        add(initialAttachment)
         play.tap()
         pause(for: 1.5)
         let bloom = app.screenshot()
@@ -21,6 +25,12 @@ final class IParticleDemoUITests: XCTestCase {
         attachment.lifetime = .keepAlways
         add(attachment)
         XCTAssertGreaterThan(try changedPixelCount(before: before, after: bloom, excludingStatusBar: true), 1000)
+        XCTAssertEqual(try dimmedWhitePixelFraction(before: before, after: before), 0)
+        let fraction = try dimmedWhitePixelFraction(before: before, after: bloom)
+        let measurement = XCTAttachment(string: "Dimmed white-pixel fraction: \(fraction)")
+        measurement.lifetime = .keepAlways
+        add(measurement)
+        XCTAssertGreaterThan(fraction, 0.7)
         play.tap()
         pause(for: 4.6)
         XCTAssertLessThan(try changedPixelCount(before: before, after: app.screenshot(), excludingStatusBar: true), 100)
@@ -105,6 +115,24 @@ final class IParticleDemoUITests: XCTestCase {
             if difference > 48 { count += 1 }
         }
         return count
+    }
+
+    /// Measures broad background dimming independently of sparse particle changes.
+    private func dimmedWhitePixelFraction(before: XCUIScreenshot, after: XCUIScreenshot) throws -> Double {
+        let original = try XCTUnwrap(UIImage(data: before.pngRepresentation)?.cgImage)
+        let current = try XCTUnwrap(UIImage(data: after.pngRepresentation)?.cgImage)
+        let a = try rgbaBytes(from: original)
+        let b = try rgbaBytes(from: current)
+        var white = 0
+        var dimmed = 0
+        for index in stride(from: original.width * original.height / 10 * 4, to: a.count, by: 4) {
+            if a[index] > 245 && a[index + 1] > 245 && a[index + 2] > 245 {
+                white += 1
+                if (120...239).contains(b[index]) && (120...239).contains(b[index + 1])
+                    && (120...239).contains(b[index + 2]) { dimmed += 1 }
+            }
+        }
+        return Double(dimmed) / Double(max(1, white))
     }
 
     /// Renders one screenshot image into deterministic premultiplied RGBA bytes.

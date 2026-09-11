@@ -7,7 +7,7 @@ public struct IParticleEffect {
         /// A continuous, noninteractive atmosphere scene.
         case atmosphere(IParticleAtmosphereConfiguration)
         /// Continuous meteor flights, irregular fireworks, and scattered star remnants.
-        case celebration
+        case celebration(IParticleCelebrationConfiguration)
     }
 
     /// Renderer-facing effect storage.
@@ -49,14 +49,18 @@ public struct IParticleEffect {
     /// slow, fall, twinkle, and fade along natural trajectories.
     /// Scatter scales with canvas width; no screen-filling destinations are used.
     /// Centers and travel adapt to the modified view's bounds; star sizes and
-    /// stroke widths use points. The transparent overlay does not affect layout,
+    /// stroke widths use points. The overlay is transparent by default and does not affect layout,
     /// intercept touches, or expose accessibility elements. Choose the display
     /// region and safe-area behavior at the call site. Zero-size events wait for
     /// positive geometry. Disappearance, an inactive scene, or a size change
     /// greater than one point clears playback without replay on return.
     ///
+    /// - Parameter configuration: Optional black backdrop; opacity defaults to `0`, clamps
+    ///   to `0...1`, and fades with playback. Non-finite opacity falls back to `0`.
     /// - Returns: A SwiftUI-only effect with fixed pastel colors and randomized meteor choreography.
-    public static func celebration() -> IParticleEffect {
-        IParticleEffect(storage: .celebration)
+    public static func celebration(
+        _ configuration: IParticleCelebrationConfiguration = .init()
+    ) -> IParticleEffect {
+        IParticleEffect(storage: .celebration(configuration))
     }
 }

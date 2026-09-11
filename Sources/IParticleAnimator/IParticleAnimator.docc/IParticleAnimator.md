@@ -20,6 +20,7 @@ The SwiftUI product has no public controller, UIKit bridge, display link, or sha
 - ``IParticleEffect``
 - ``IParticleRiseAndBurstConfiguration``
 - ``IParticleAtmosphereConfiguration``
+- ``IParticleCelebrationConfiguration``
 
 ### Appearance
 

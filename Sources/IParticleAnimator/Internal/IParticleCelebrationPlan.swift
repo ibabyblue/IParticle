@@ -9,6 +9,8 @@ struct IParticleCelebrationPlan {
     let startDate: Date
     /// Selects stationary fading stars instead of moving particles.
     let reduceMotion: Bool
+    /// Resolved peak opacity of the optional black backdrop.
+    let backdropOpacity: Double
     /// Total lifetime in seconds, including the final fade.
     var duration: TimeInterval { reduceMotion ? 0.8 : 4.2 }
 
@@ -25,9 +27,11 @@ struct IParticleCelebrationPlan {
     let secondaryStars: [IParticleCelebrationStar]
 
     /// Creates four to eight meteors; an explicit seed makes frames reproducible in tests.
-    init(startDate: Date, reduceMotion: Bool, seed: UInt64 = .random(in: .min ... .max)) {
+    init(startDate: Date, reduceMotion: Bool, seed: UInt64 = .random(in: .min ... .max),
+         configuration: IParticleCelebrationConfiguration = .init()) {
         self.startDate = startDate
         self.reduceMotion = reduceMotion
+        self.backdropOpacity = configuration.resolvedBackdropOpacity
         var random = IParticleSeededRandomSource(seed: seed)
         let count = 4 + min(4, Int(random.nextUnitInterval() * 5))
         var flights: [IParticleCelebrationFirework] = []

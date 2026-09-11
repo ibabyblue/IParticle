@@ -28,6 +28,24 @@ same modifier. There is no public controller, completion callback, or purchase l
 
 ## Appearance and layout
 
+### Optional backdrop
+
+The default `.celebration()` remains transparent. To darken content beneath the
+particles, pass `.celebration(.init(backdropOpacity: 0.25))` through the same modifier.
+``IParticleCelebrationConfiguration/backdropOpacity`` defaults to `0`; finite
+values clamp to `0...1`, and non-finite values fall back to `0`. Configuration is
+captured at playback start; changing it without a new trigger does not restart.
+
+The black backdrop smoothly fades in over 0.25 seconds, holds the configured
+opacity, and fades out over the last 0.65 seconds of the 4.2-second sequence.
+With Reduce Motion it shares the stationary stars' 0.8-second fade. It fills only
+the modified view's bounds, follows the caller's safe-area policy, and draws
+behind all particles in the same Canvas. No extra view layer, timer, blur, or
+offscreen filter is needed. Restarts replace the backdrop with the new playback;
+invalid layout, expiration, and lifecycle cancellation leave no dimming behind.
+
+### Particles
+
 Each playback chooses four to eight meteors with randomized paths and staggered
 launches. Flights last 0.65–0.85 seconds, with gently accelerating light cores and
 tapered, fading trails sampled from recent positions. Each endpoint becomes its
@@ -49,7 +67,7 @@ The frame at 4.2 seconds is transparent and playback resources expire.
 Pink, blue, and yellow pastel fills use stronger edges and soft glow so that they
 remain visible on white. Centers and travel scale with the modified view's bounds;
 firework expansion scales with width. Star radii and line widths remain in points.
-The caller chooses the display region, safe-area policy, and background. The package
+The caller chooses the display region, safe-area policy, background, and optional dimming. The package
 does not insert a window, navigate, or delay a business operation. A page that leaves
 before completion also ends its overlay.
 
