@@ -3,7 +3,7 @@ import UIKit
 
 /// Hosts the independent UIKit and SwiftUI renderer examples in separate tabs.
 final class DemoCatalogViewController: UITabBarController {
-    /// Creates both renderer tabs with stable user-facing titles.
+    /// Creates renderer tabs and a dedicated celebration preview.
     override func viewDidLoad() {
         super.viewDidLoad()
 
@@ -21,6 +21,16 @@ final class DemoCatalogViewController: UITabBarController {
             selectedImage: UIImage(systemName: "scribble.variable")
         )
 
-        viewControllers = [uiKit, swiftUI]
+        let celebration = UIHostingController(rootView: CelebrationDemoView())
+        celebration.tabBarItem = UITabBarItem(
+            title: DemoScenario.celebration.title,
+            image: UIImage(systemName: "star.circle"),
+            selectedImage: UIImage(systemName: "star.circle")
+        )
+
+        viewControllers = [uiKit, swiftUI, celebration]
+        if ProcessInfo.processInfo.arguments.contains("--celebration-preview") {
+            selectedIndex = 2
+        }
     }
 }

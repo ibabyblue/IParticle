@@ -6,6 +6,10 @@ If the modifier has zero geometry when an event arrives, transient effects remai
 
 The private model cancels pending events, plans, and expiry tasks on disappearance or when the scene becomes inactive. Returning active never replays an earlier trigger. Atmosphere requires a fresh `false → true` transition after lifecycle cleanup.
 
-SwiftUI's `accessibilityReduceMotion` environment value pauses creation and clears active work. Turning Reduce Motion off does not synthesize or replay an event; use a fresh event or atmosphere `false → true` transition.
+SwiftUI's `accessibilityReduceMotion` environment value suppresses rise-and-burst and atmosphere. Celebration instead uses a 0.8-second stationary-star fade for fresh events. Changing the preference clears active work and never synthesizes or replays an event; use a fresh event or atmosphere `false → true` transition.
+
+Celebration follows transient registration, geometry, and lifecycle rules. A new
+event replaces its previous plan in the same modifier instead of stacking it. See
+<doc:Celebration> for its choreography and reduced-motion fallback.
 
 Both modifiers apply `allowsHitTesting(false)` and `accessibilityHidden(true)` to their overlays. Atmosphere never intercepts underlying controls.

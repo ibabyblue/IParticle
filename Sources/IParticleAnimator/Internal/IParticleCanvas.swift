@@ -9,8 +9,9 @@ struct IParticleCanvas<Trigger: Equatable>: View {
     var body: some View {
         TimelineView(
             .animation(
-                minimumInterval: nil,
-                paused: !model.hasRenderablePlans || model.isPaused
+                minimumInterval: model.celebrationPlan != nil && model.activePlans.isEmpty
+                    && model.atmospherePlan == nil ? 1.0 / 60.0 : nil,
+                paused: model.isTimelinePaused
             )
         ) { timeline in
             Canvas { graphics, canvasSize in
@@ -31,6 +32,14 @@ struct IParticleCanvas<Trigger: Equatable>: View {
                         fallback: plan.fallbackShape,
                         in: &graphics
                     )
+                }
+                if let plan = model.celebrationPlan {
+                    let snapshot = IParticleCelebrationSimulation.snapshot(
+                        for: plan,
+                        canvasSize: canvasSize,
+                        elapsed: timeline.date.timeIntervalSince(plan.startDate)
+                    )
+                    IParticleCelebrationCanvasRenderer.draw(snapshot, in: &graphics)
                 }
             }
         }

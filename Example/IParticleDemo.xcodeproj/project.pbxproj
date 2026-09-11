@@ -16,6 +16,7 @@
 		AF71BFC1F7E78DCEA702E854 /* UIKitParticleDemoViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FF1FA1AC2725453CFEA0F84 /* UIKitParticleDemoViewController.swift */; };
 		BA18D822AAA1B061745D4239 /* IParticleView in Frameworks */ = {isa = PBXBuildFile; productRef = B62E55AC4F04164906C30E1F /* IParticleView */; };
 		D639376FED60EF490F845D04 /* SwiftUIParticleDemoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6E45093D86998DB5FF465E7 /* SwiftUIParticleDemoView.swift */; };
+		DAC0A0128803AC95F3937A3D /* CelebrationDemoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A4DEA39A8C398B81450C5A0 /* CelebrationDemoView.swift */; };
 		EEF0D92A1BA4E17A99746148 /* IParticleDemoUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 196ED96F459127DC0266DBEA /* IParticleDemoUITests.swift */; };
 /* End PBXBuildFile section */
 
@@ -43,6 +44,7 @@
 		335E870AC769C8B97D69A781 /* DemoCatalogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoCatalogTests.swift; sourceTree = "<group>"; };
 		3AB772E86ED77B9ACB85BF27 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		6E5338455F92EEADC8CACBB6 /* IParticleDemoTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = IParticleDemoTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		8A4DEA39A8C398B81450C5A0 /* CelebrationDemoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CelebrationDemoView.swift; sourceTree = "<group>"; };
 		BBE63F673E4EE0910EA60EFA /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		CDC75E1384F9B8AB4A0335E8 /* IParticle */ = {isa = PBXFileReference; lastKnownFileType = folder; name = IParticle; path = ..; sourceTree = SOURCE_ROOT; };
 		D34C372186755BE03AFFFC2D /* IParticleDemoUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = IParticleDemoUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -105,6 +107,7 @@
 			isa = PBXGroup;
 			children = (
 				BBE63F673E4EE0910EA60EFA /* AppDelegate.swift */,
+				8A4DEA39A8C398B81450C5A0 /* CelebrationDemoView.swift */,
 				EDAAE75AAA2584F1E79236C9 /* DemoCatalogViewController.swift */,
 				122AFEAE6804B5DB8C3962B0 /* DemoScenario.swift */,
 				3AB772E86ED77B9ACB85BF27 /* SceneDelegate.swift */,
@@ -249,6 +252,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				488EBA08C82877858156839D /* AppDelegate.swift in Sources */,
+				DAC0A0128803AC95F3937A3D /* CelebrationDemoView.swift in Sources */,
 				3BAD7F6A0121F1C39CD2B1B0 /* DemoCatalogViewController.swift in Sources */,
 				35B80E1D77570B261BC20F65 /* DemoScenario.swift in Sources */,
 				46A2C4AB6205EAE6246B646D /* SceneDelegate.swift in Sources */,

@@ -9,7 +9,7 @@ final class DemoCatalogTests: XCTestCase {
         XCTAssertEqual(DemoScenario.swiftUI.title, "SwiftUI · Canvas")
         XCTAssertEqual(
             DemoScenario.allCases.map(\.title),
-            ["UIKit · CAEmitterLayer", "SwiftUI · Canvas"]
+            ["UIKit · CAEmitterLayer", "SwiftUI · Canvas", "Celebration"]
         )
     }
 }

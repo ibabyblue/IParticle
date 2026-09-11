@@ -9,9 +9,12 @@ final class IParticleAnimatorModel<Trigger: Equatable>: ObservableObject {
     @Published private(set) var activePlans: [IParticleRiseAndBurstPlan] = []
     /// The single continuous atmosphere plan, when active.
     @Published private(set) var atmospherePlan: IParticleAtmospherePlan?
-    /// Whether TimelineView should stop requesting frames.
+    /// The single restartable celebration, independent of other effect families.
+    @Published private(set) var celebrationPlan: IParticleCelebrationPlan?
+    /// Whether moving effects are suppressed by accessibility or scene state.
     @Published private(set) var isPaused = false
 
+    /// The last registered transient event value.
     private var ledger: IParticleTriggerLedger<Trigger>
     /// Bool-specific atmosphere transition state.
     private var atmosphereLedger = IParticleAtmosphereActivationLedger()
@@ -42,8 +45,9 @@ final class IParticleAnimatorModel<Trigger: Equatable>: ObservableObject {
 
     /// Requests one playback for each distinct trigger change.
     func observe(trigger: Trigger, effect: IParticleEffect) {
-        guard case .riseAndBurst = effect.storage else { return }
-        guard ledger.observe(trigger), !isPaused else { return }
+        if case .atmosphere = effect.storage { return }
+        guard ledger.observe(trigger), sceneIsActive else { return }
+        if case .riseAndBurst = effect.storage, reduceMotionEnabled { return }
         guard hasPositiveCanvas else {
             pendingEffects.append(effect)
             return
@@ -63,11 +67,12 @@ final class IParticleAnimatorModel<Trigger: Equatable>: ObservableObject {
         flushPendingIfPossible()
     }
 
-    /// Applies Reduce Motion state without replay on later disablement.
+    /// Clears playback on accessibility changes without synthesizing an event.
     func setReduceMotionEnabled(_ enabled: Bool) {
+        let changed = reduceMotionEnabled != enabled
         reduceMotionEnabled = enabled
         refreshPauseState()
-        if enabled { clearPlaybackState(invalidateAtmosphere: true) }
+        if changed { clearPlaybackState(invalidateAtmosphere: true) }
     }
 
     /// Applies scene activity without replay on foreground return.
@@ -83,7 +88,7 @@ final class IParticleAnimatorModel<Trigger: Equatable>: ObservableObject {
     }
 
     /// Number of active immutable plans.
-    var activePlanCount: Int { activePlans.count }
+    var activePlanCount: Int { activePlans.count + (celebrationPlan == nil ? 0 : 1) }
     /// Number of effects awaiting positive geometry.
     var pendingEffectCount: Int { pendingEffects.count }
     /// Particle counts in insertion order.
@@ -92,8 +97,11 @@ final class IParticleAnimatorModel<Trigger: Equatable>: ObservableObject {
     var expiryTaskCount: Int { expiryTasks.count }
     /// Whether either continuous or transient content needs Canvas frames.
     var hasRenderablePlans: Bool {
-        atmospherePlan != nil || !activePlans.isEmpty
+        atmospherePlan != nil || !activePlans.isEmpty || celebrationPlan != nil
     }
+
+    /// Pauses idle or inactive timelines while permitting reduced-motion fades.
+    var isTimelinePaused: Bool { !sceneIsActive || !hasRenderablePlans }
 
     /// Builds one plan against the current canvas.
     private func start(_ effect: IParticleEffect) {
@@ -105,31 +113,45 @@ final class IParticleAnimatorModel<Trigger: Equatable>: ObservableObject {
                 startDate: Date()
             )
             activePlans.append(plan)
-            let task = Task { [weak self] in
-                let nanoseconds = UInt64(max(plan.totalDuration, 0) * 1_000_000_000)
-                do {
-                    try await Task.sleep(nanoseconds: nanoseconds)
-                } catch {
-                    return
-                }
-                guard !Task.isCancelled else { return }
-                self?.expire(plan.id)
+            scheduleExpiry(id: plan.id, duration: plan.totalDuration)
+        case .celebration:
+            if let previous = celebrationPlan {
+                expiryTasks.removeValue(forKey: previous.id)?.cancel()
             }
-            expiryTasks[plan.id] = task
+            _ = IParticleCelebrationSpriteAtlas.shared
+            let plan = IParticleCelebrationPlan(
+                startDate: Date(), reduceMotion: reduceMotionEnabled
+            )
+            celebrationPlan = plan
+            scheduleExpiry(id: plan.id, duration: plan.duration)
         case .atmosphere:
             return
+        }
+    }
+
+    /// Schedules cancelable natural expiry without retaining the model.
+    private func scheduleExpiry(id: UUID, duration: TimeInterval) {
+        expiryTasks[id] = Task { [weak self] in
+            do {
+                try await Task.sleep(nanoseconds: UInt64(max(duration, 0) * 1_000_000_000))
+            } catch {
+                return
+            }
+            guard !Task.isCancelled else { return }
+            self?.expire(id)
         }
     }
 
     /// Removes one naturally completed plan.
     private func expire(_ id: UUID) {
         activePlans.removeAll { $0.id == id }
+        if celebrationPlan?.id == id { celebrationPlan = nil }
         expiryTasks[id] = nil
     }
 
     /// Starts retained effects once and in insertion order.
     private func flushPendingIfPossible() {
-        guard hasPositiveCanvas, !isPaused else { return }
+        guard hasPositiveCanvas, sceneIsActive else { return }
         let queued = pendingEffects
         pendingEffects.removeAll()
         queued.forEach(start)
@@ -145,6 +167,7 @@ final class IParticleAnimatorModel<Trigger: Equatable>: ObservableObject {
     private func clearTransientPlaybackState() {
         pendingEffects.removeAll()
         activePlans.removeAll()
+        celebrationPlan = nil
         expiryTasks.values.forEach { $0.cancel() }
         expiryTasks.removeAll()
     }
@@ -241,7 +264,7 @@ extension IParticleAnimatorModel where Trigger == Bool {
                 action: atmosphereLedger.observe(trigger),
                 configuration: configuration.resolved
             )
-        case .riseAndBurst:
+        case .riseAndBurst, .celebration:
             observe(trigger: trigger, effect: effect)
         }
     }
@@ -255,7 +278,7 @@ extension IParticleAnimatorModel where Trigger == Bool {
                 action: atmosphereLedger.observe(trigger),
                 configuration: configuration.resolved
             )
-        case .riseAndBurst:
+        case .riseAndBurst, .celebration:
             observe(trigger: trigger, effect: effect)
         }
     }

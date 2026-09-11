@@ -1,6 +1,11 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 - 2026-09-11
+
+- Add SwiftUI `.celebration()` with a continuous 4.2-second sequence of tapered meteors, irregular fireworks with random local secondary bursts, and scattered twinkling star remnants, restartable event playback, and a 0.8-second reduced-motion fade.
+- Use 4–8 meteors, 26–34 primary star remnants per explosion, and 5–7 local secondary points with 10–15 smaller stars each.
+- Cache celebration star and light artwork in a bounded sprite catalog to reduce dense-firework rendering stalls without changing particle counts or choreography.
+- Add an offline Celebration demo with replay, light/dark backgrounds, and accessibility status, plus deterministic choreography and UI rendering tests.
 
 ## 0.2.1 - 2026-08-04
 

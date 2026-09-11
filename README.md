@@ -11,16 +11,17 @@ Native particle animation for iOS with two independent Swift Package products: a
 
 - A shape rises from a random horizontal position below the view, bursts in the upper portion, scatters, and fades
 - A transparent continuous atmosphere combines drifting dots and four-point sparkles, floating edge bubbles, and breathing rose glows
+- SwiftUI celebration combines 4–8 meteors, natural primary and secondary fireworks, and scattered twinkling stars
 - Independent UIKit and SwiftUI implementations with no shared runtime target
 - UIKit uses `CAEmitterLayer` and returns handles for targeted or complete cancellation
 - SwiftUI uses `TimelineView` and `Canvas` with an `Equatable` trigger—no controller or UIKit bridge
 - Heart, circle, and star built in; custom images, symbols, and assets supported by each platform product
 - Geometry is derived from current view bounds and safely rebuilt after material size changes
 - Empty-size requests are retained until layout; concurrent effects are supported
-- Reduce Motion suppresses playback and lifecycle transitions clear active effects
+- Reduce Motion suppresses travel effects; celebration uses a brief stationary-star fade, and lifecycle transitions clear active effects
 - No third-party dependencies and no runtime network access
 
-The products implement the same effect families independently. Pixel-for-pixel or frame-for-frame parity is not promised.
+Both products implement rise-and-burst and atmosphere independently. Celebration is available in `IParticleAnimator` only. Pixel-for-pixel or frame-for-frame parity is not promised.
 
 ## Requirements
 
@@ -42,7 +43,7 @@ To add the package in `Package.swift`, declare the dependency:
 dependencies: [
     .package(
         url: "https://github.com/ibabyblue/IParticle.git",
-        from: "0.2.1"
+        from: "0.3.0"
     )
 ]
 ```
@@ -171,6 +172,34 @@ The default launch position is `15%...85%` of width and the burst is `15%...50%`
 
 UIKit custom shapes use `UIImage`, SF Symbols, or bundled assets. SwiftUI custom shapes use `Image`, SF Symbols, or bundled assets. Unresolvable content uses the configured fallback shape.
 
+## Celebration (SwiftUI)
+
+SwiftUI also provides `.particleAnimation(.celebration(), trigger: eventID)` for a
+4.2-second pastel meteor-to-firework sequence with scattered star remnants. Each distinct event
+restarts its celebration in the same modifier. See the
+[celebration guide](Sources/IParticleAnimator/IParticleAnimator.docc/Celebration.md)
+and the Example app's **Celebration** tab.
+
+```swift
+BusinessContent()
+    .overlay {
+        Color.clear
+            .particleAnimation(.celebration(), trigger: purchaseSuccessEvent)
+            .ignoresSafeArea()
+    }
+```
+
+Increment a caller-owned event counter on the main actor after success. The initial
+value does not play. Each primary explosion leaves 26–34 stars and produces 5–7
+nearby secondary points, each with 10–15 smaller stars. All particles expand
+naturally; the effect does not force a full-screen distribution.
+
+The transparent overlay passes touches through. Its host must remain mounted for
+the 4.2-second playback: applications that dismiss their purchase page should own
+the overlay above that page. Purchase verification, navigation, and host cleanup
+remain application responsibilities. Cached star and glow artwork reduces drawing
+cost without changing the choreography.
+
 ## Lifecycle and Accessibility
 
 - Zero-size playback requests remain ordered until a positive layout is available.
@@ -178,7 +207,7 @@ UIKit custom shapes use `UIImage`, SF Symbols, or bundled assets. SwiftUI custom
 - UIKit rebuilds active atmosphere layers under the same `IParticlePlayback`; SwiftUI rebuilds its active atmosphere with the same seed.
 - UIKit stops when its view leaves the window or the application resigns active.
 - SwiftUI clears on disappearance or an inactive scene.
-- Reduce Motion makes new playback a no-op and clears active motion when enabled.
+- Reduce Motion makes rise-and-burst and atmosphere playback a no-op. SwiftUI celebration instead uses a 0.8-second stationary-star fade; changing the preference clears current playback without replay.
 - Lifecycle cleanup removes atmosphere as well as transient work. Returning to the foreground or disabling Reduce Motion never replays it: call UIKit `play` again or make a fresh SwiftUI `false → true` transition.
 
 ## Documentation
@@ -187,14 +216,15 @@ UIKit custom shapes use `UIImage`, SF Symbols, or bundled assets. SwiftUI custom
 - [UIKit Lifecycle and Accessibility](Sources/IParticleView/IParticleView.docc/LifecycleAndAccessibility.md)
 - [SwiftUI Getting Started](Sources/IParticleAnimator/IParticleAnimator.docc/GettingStarted.md)
 - [SwiftUI Lifecycle and Accessibility](Sources/IParticleAnimator/IParticleAnimator.docc/LifecycleAndAccessibility.md)
+- [SwiftUI Celebration](Sources/IParticleAnimator/IParticleAnimator.docc/Celebration.md)
 
 ## Example
 
-The offline `Example` app labels its tabs **UIKit · CAEmitterLayer** and **SwiftUI · Canvas** and demonstrates the public APIs separately. See [Example/README.md](Example/README.md).
+The offline `Example` app demonstrates the public APIs in **UIKit · CAEmitterLayer**, **SwiftUI · Canvas**, and **Celebration** tabs. See [Example/README.md](Example/README.md).
 
 ## Scope
 
-The package currently contains rise-and-burst and atmosphere families. UIKit/Core Animation and SwiftUI/Canvas own independent configurations, plans, and renderers; exact visual parity is not a contract.
+The package contains rise-and-burst and atmosphere families in both products, plus celebration in SwiftUI. UIKit/Core Animation and SwiftUI/Canvas own independent configurations, plans, and renderers; exact visual parity is not a contract.
 
 ## License
 

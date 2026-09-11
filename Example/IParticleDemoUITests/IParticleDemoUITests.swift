@@ -3,6 +3,36 @@ import UIKit
 
 /// Exercises public controls and visible rendering in the offline demo app.
 final class IParticleDemoUITests: XCTestCase {
+    /// The celebration visibly renders, permits replay through its overlay, and clears.
+    func testCelebrationRendersAndFinishes() throws {
+        let app = XCUIApplication()
+        app.launch()
+        let tab = app.tabBars.buttons["Celebration"]
+        XCTAssertTrue(tab.waitForExistence(timeout: 3))
+        tab.tap()
+        let play = app.buttons["celebration.play"]
+        XCTAssertTrue(play.waitForExistence(timeout: 3))
+        let before = app.screenshot()
+        play.tap()
+        pause(for: 1.5)
+        let bloom = app.screenshot()
+        let attachment = XCTAttachment(screenshot: bloom)
+        attachment.name = "Celebration - overlapping fireworks"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        XCTAssertGreaterThan(try changedPixelCount(before: before, after: bloom, excludingStatusBar: true), 1000)
+        play.tap()
+        pause(for: 4.6)
+        XCTAssertLessThan(try changedPixelCount(before: before, after: app.screenshot(), excludingStatusBar: true), 100)
+    }
+
+    /// Waits for a visible animation phase without blocking the main run loop.
+    private func pause(for duration: TimeInterval) {
+        let elapsed = expectation(description: "animation phase elapsed")
+        DispatchQueue.main.asyncAfter(deadline: .now() + duration) { elapsed.fulfill() }
+        wait(for: [elapsed], timeout: duration + 2)
+    }
+
     /// Triggers transient and atmosphere controls in both renderer tabs.
     func testBothIndependentRendererExamplesCanTrigger() {
         let app = XCUIApplication()
@@ -44,10 +74,11 @@ final class IParticleDemoUITests: XCTestCase {
         )
     }
 
-    /// Counts pixels whose combined RGB change exceeds the visibility threshold.
+    /// Counts changed RGB pixels, optionally excluding the independently changing status bar.
     private func changedPixelCount(
         before: XCUIScreenshot,
-        after: XCUIScreenshot
+        after: XCUIScreenshot,
+        excludingStatusBar: Bool = false
     ) throws -> Int {
         let beforeUIImage = try XCTUnwrap(UIImage(data: before.pngRepresentation))
         let afterUIImage = try XCTUnwrap(UIImage(data: after.pngRepresentation))
@@ -59,7 +90,8 @@ final class IParticleDemoUITests: XCTestCase {
         let beforeBytes = try rgbaBytes(from: beforeImage)
         let afterBytes = try rgbaBytes(from: afterImage)
         var count = 0
-        for index in stride(from: 0, to: beforeBytes.count, by: 4) {
+        let firstRow = excludingStatusBar ? Int(Double(beforeImage.height) * 0.1) : 0
+        for index in stride(from: firstRow * beforeImage.width * 4, to: beforeBytes.count, by: 4) {
             let redDifference = abs(
                 Int(beforeBytes[index]) - Int(afterBytes[index])
             )
