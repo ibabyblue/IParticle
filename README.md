@@ -11,6 +11,7 @@ Native particle animation for iOS with two independent Swift Package products: a
 
 - A shape rises from a random horizontal position below the view, bursts in the upper portion, scatters, and fades
 - A transparent continuous atmosphere combines drifting dots and four-point sparkles, floating edge bubbles, and breathing rose glows
+- UIKit `.twinklingSnow()` combines fine crystals with twinkling stars and ribbons. `.perspectiveSnow()` adds snow that drifts toward the viewer with an optional lilac heart. Both play over existing content.
 - SwiftUI celebration combines 4–8 meteors, natural primary and secondary fireworks, and scattered twinkling stars
 - Independent UIKit and SwiftUI implementations with no shared runtime target
 - UIKit uses `CAEmitterLayer` and returns handles for targeted or complete cancellation
@@ -43,7 +44,7 @@ To add the package in `Package.swift`, declare the dependency:
 dependencies: [
     .package(
         url: "https://github.com/ibabyblue/IParticle.git",
-        from: "0.4.0"
+        from: "0.5.0"
     )
 ]
 ```

@@ -181,6 +181,10 @@ public final class IParticleView: UIView {
                 self?.stop(finishedPlayback)
             }
             records.append(record)
+        case let .snow(style):
+            let snow = IParticleSnowRenderer(style: style, size: bounds.size, scale: traitCollection.displayScale)
+            layer.addSublayer(snow.layer)
+            records.append(IParticlePlaybackRecord(playback: playback, containerLayer: snow.layer, snowRenderer: snow))
         case let .atmosphere(configuration):
             let state = IParticleAtmospherePlaybackState(
                 configuration: configuration.resolved,
@@ -197,7 +201,7 @@ public final class IParticleView: UIView {
         }
     }
 
-    /// Cancels transient records and rebuilds persistent atmosphere records.
+    /// Cancels transient records and resizes continuous effects in place.
     private func reconcileRecordsForSizeChange(_ newSize: CGSize) {
         guard newSize.width.isFinite,
               newSize.height.isFinite,
@@ -206,11 +210,17 @@ public final class IParticleView: UIView {
             stopAll()
             return
         }
-        let transient = records.filter { $0.atmosphereState == nil }
-        records.removeAll { $0.atmosphereState == nil }
-        transient.forEach { $0.cancel() }
-        records.forEach {
-            atmosphereRenderer.rebuild(record: $0, canvasSize: newSize)
+        records.removeAll { record in
+            if let snow = record.snowRenderer {
+                snow.resize(to: newSize)
+                return false
+            }
+            if record.atmosphereState != nil {
+                atmosphereRenderer.rebuild(record: record, canvasSize: newSize)
+                return false
+            }
+            record.cancel()
+            return true
         }
     }
 

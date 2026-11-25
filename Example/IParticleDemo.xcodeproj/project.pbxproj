@@ -13,6 +13,7 @@
 		46A2C4AB6205EAE6246B646D /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AB772E86ED77B9ACB85BF27 /* SceneDelegate.swift */; };
 		488EBA08C82877858156839D /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBE63F673E4EE0910EA60EFA /* AppDelegate.swift */; };
 		5018CD28A5A66ACD6675770D /* IParticleAnimator in Frameworks */ = {isa = PBXBuildFile; productRef = DFEE40D60A1E39ECF693D37C /* IParticleAnimator */; };
+		5BD02AAA317A63ECEB244799 /* SnowDemoViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F298A0186746373E80278DA9 /* SnowDemoViewController.swift */; };
 		AF71BFC1F7E78DCEA702E854 /* UIKitParticleDemoViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FF1FA1AC2725453CFEA0F84 /* UIKitParticleDemoViewController.swift */; };
 		BA18D822AAA1B061745D4239 /* IParticleView in Frameworks */ = {isa = PBXBuildFile; productRef = B62E55AC4F04164906C30E1F /* IParticleView */; };
 		D639376FED60EF490F845D04 /* SwiftUIParticleDemoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6E45093D86998DB5FF465E7 /* SwiftUIParticleDemoView.swift */; };
@@ -49,6 +50,7 @@
 		CDC75E1384F9B8AB4A0335E8 /* IParticle */ = {isa = PBXFileReference; lastKnownFileType = folder; name = IParticle; path = ..; sourceTree = SOURCE_ROOT; };
 		D34C372186755BE03AFFFC2D /* IParticleDemoUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = IParticleDemoUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		EDAAE75AAA2584F1E79236C9 /* DemoCatalogViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoCatalogViewController.swift; sourceTree = "<group>"; };
+		F298A0186746373E80278DA9 /* SnowDemoViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnowDemoViewController.swift; sourceTree = "<group>"; };
 		F3A82921CDB392793F13333D /* IParticleDemo.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = IParticleDemo.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		F6E45093D86998DB5FF465E7 /* SwiftUIParticleDemoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwiftUIParticleDemoView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -111,6 +113,7 @@
 				EDAAE75AAA2584F1E79236C9 /* DemoCatalogViewController.swift */,
 				122AFEAE6804B5DB8C3962B0 /* DemoScenario.swift */,
 				3AB772E86ED77B9ACB85BF27 /* SceneDelegate.swift */,
+				F298A0186746373E80278DA9 /* SnowDemoViewController.swift */,
 				F6E45093D86998DB5FF465E7 /* SwiftUIParticleDemoView.swift */,
 				2FF1FA1AC2725453CFEA0F84 /* UIKitParticleDemoViewController.swift */,
 			);
@@ -256,6 +259,7 @@
 				3BAD7F6A0121F1C39CD2B1B0 /* DemoCatalogViewController.swift in Sources */,
 				35B80E1D77570B261BC20F65 /* DemoScenario.swift in Sources */,
 				46A2C4AB6205EAE6246B646D /* SceneDelegate.swift in Sources */,
+				5BD02AAA317A63ECEB244799 /* SnowDemoViewController.swift in Sources */,
 				D639376FED60EF490F845D04 /* SwiftUIParticleDemoView.swift in Sources */,
 				AF71BFC1F7E78DCEA702E854 /* UIKitParticleDemoViewController.swift in Sources */,
 			);

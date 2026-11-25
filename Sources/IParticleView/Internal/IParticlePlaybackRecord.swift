@@ -22,6 +22,9 @@ final class IParticlePlaybackRecord {
     /// Persistent atmosphere metadata, or `nil` for transient playbacks.
     let atmosphereState: IParticleAtmospherePlaybackState?
 
+    /// Frame clock and drawing delegate owned by a persistent snowfall playback.
+    let snowRenderer: IParticleSnowRenderer?
+
     /// Delayed actions cancelled before layer removal.
     private var workItems: [DispatchWorkItem] = []
 
@@ -32,11 +35,13 @@ final class IParticlePlaybackRecord {
     init(
         playback: IParticlePlayback,
         containerLayer: CALayer,
-        atmosphereState: IParticleAtmospherePlaybackState? = nil
+        atmosphereState: IParticleAtmospherePlaybackState? = nil,
+        snowRenderer: IParticleSnowRenderer? = nil
     ) {
         self.playback = playback
         self.containerLayer = containerLayer
         self.atmosphereState = atmosphereState
+        self.snowRenderer = snowRenderer
     }
 
     /// Retains one cancelable delayed action.
@@ -48,6 +53,7 @@ final class IParticlePlaybackRecord {
     func cancel() {
         guard !isCancelled else { return }
         isCancelled = true
+        snowRenderer?.stop()
         workItems.forEach { $0.cancel() }
         workItems.removeAll()
         containerLayer.removeAllAnimations()

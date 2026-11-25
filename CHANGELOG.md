@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0 - 2026-11-25
+
+- Add `IParticleEffect.twinklingSnow()` to UIKit for falling snow crystals, curled ribbons, and two columns of independently twinkling pastel stars.
+- Add `IParticleEffect.perspectiveSnow(amount:speed:showsHeart:)` to UIKit for snow that grows into view, with configurable density, speed, and an optional lilac heart.
+- Add an offline snow preview to the Example app with controls to switch, stop, and replay both transparent overlays.
+
 ## 0.4.0 - 2026-09-11
 
 - Add `IParticleCelebrationConfiguration.backdropOpacity` for optional black dimming beneath the SwiftUI particle canvas, defaulting to transparent and clamped to `0...1`.

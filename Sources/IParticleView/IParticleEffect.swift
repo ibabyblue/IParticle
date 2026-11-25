@@ -6,6 +6,8 @@ public struct IParticleEffect {
         case riseAndBurst(IParticleRiseAndBurstConfiguration)
         /// A continuous field of bubbles, sparkles, and breathing edge glows.
         case atmosphere(IParticleAtmosphereConfiguration)
+        /// One persistent transparent snowfall scene.
+        case snow(IParticleSnowStyle)
     }
 
     /// The renderer-facing effect storage.
@@ -32,5 +34,33 @@ public struct IParticleEffect {
         _ configuration: IParticleAtmosphereConfiguration = .init()
     ) -> IParticleEffect {
         IParticleEffect(storage: .atmosphere(configuration))
+    }
+
+    /// Creates a continuous field of fine snow crystals with recurring pastel stars and curled confetti.
+    ///
+    /// Play on the main actor above host content. The accent sequence repeats every
+    /// 5.628 seconds. Snow fills the current bounds and ignores touches. Reduce Motion
+    /// suppresses playback. Stopping the handle or leaving the active lifecycle clears it.
+    /// - Returns: The twinkling snow effect for ``IParticleView/play(_:)``.
+    public static func twinklingSnow() -> Self {
+        Self(storage: .snow(.twinkling))
+    }
+
+    /// Creates a continuous snow field drifting down and outward toward the viewer.
+    ///
+    /// Play on the main actor above host artwork. Positive layout changes redistribute the
+    /// field. The overlay ignores touches and follows the same cleanup and Reduce Motion
+    /// behavior as ``twinklingSnow()``.
+    /// - Parameters:
+    ///   - amount: Number of white particles, clamped to 120...600. Defaults to 500.
+    ///   - speed: Fall-speed multiplier, clamped to 0.4...1.4. Nonfinite values use the default 0.9.
+    ///   - showsHeart: Adds one lilac heart. Defaults to true.
+    /// - Returns: The perspective snow effect for ``IParticleView/play(_:)``.
+    public static func perspectiveSnow(amount: Int = 500, speed: Double = 0.9, showsHeart: Bool = true) -> Self {
+        Self(storage: .snow(.perspective(
+            amount: min(600, max(120, amount)),
+            speed: speed.isFinite ? min(1.4, max(0.4, speed)) : 0.9,
+            showsHeart: showsHeart
+        )))
     }
 }

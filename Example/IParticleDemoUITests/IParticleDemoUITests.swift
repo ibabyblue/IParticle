@@ -3,6 +3,30 @@ import UIKit
 
 /// Exercises public controls and visible rendering in the offline demo app.
 final class IParticleDemoUITests: XCTestCase {
+    /// Both snow scenes animate above the same stage and stop without leaving pixels behind.
+    func testSnowPreviewRendersBothOverlaysAndStops() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["--snow-preview"]
+        app.launch()
+        let toggle = app.buttons["snow.playback"]
+        XCTAssertTrue(toggle.waitForExistence(timeout: 3))
+        toggle.tap()
+        let stage = app.otherElements["snow.stage"]
+        let empty = stage.screenshot()
+        for scene in ["星光飘雪", "纵深飘雪"] {
+            app.segmentedControls.buttons[scene].tap()
+            toggle.tap()
+            pause(for: 0.5)
+            let first = stage.screenshot()
+            pause(for: 0.3)
+            let second = stage.screenshot()
+            XCTAssertGreaterThan(try changedPixelCount(before: empty, after: first), 300)
+            XCTAssertGreaterThan(try changedPixelCount(before: first, after: second), 300)
+            toggle.tap()
+            XCTAssertLessThan(try changedPixelCount(before: empty, after: stage.screenshot()), 50)
+        }
+    }
+
     /// The celebration visibly renders, permits replay through its overlay, and clears.
     func testCelebrationRendersAndFinishes() throws {
         let app = XCUIApplication()

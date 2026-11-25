@@ -8,6 +8,8 @@ enum DemoScenario: CaseIterable {
     case swiftUI
     /// The SwiftUI meteor, firework, and star celebration preview.
     case celebration
+    /// Twinkling and perspective snowfall previews.
+    case snow
 
     /// The stable user-facing tab title.
     var title: String {
@@ -15,6 +17,7 @@ enum DemoScenario: CaseIterable {
         case .uiKit: return "UIKit · CAEmitterLayer"
         case .swiftUI: return "SwiftUI · Canvas"
         case .celebration: return "Celebration"
+        case .snow: return "飘雪"
         }
     }
 }

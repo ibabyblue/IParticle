@@ -28,7 +28,13 @@ final class DemoCatalogViewController: UITabBarController {
             selectedImage: UIImage(systemName: "star.circle")
         )
 
-        viewControllers = [uiKit, swiftUI, celebration]
+        let snow = SnowDemoViewController()
+        snow.tabBarItem = UITabBarItem(title: DemoScenario.snow.title, image: UIImage(systemName: "snowflake"), tag: 3)
+        viewControllers = [uiKit, swiftUI, celebration, snow]
+        if ProcessInfo.processInfo.arguments.contains("--snow-preview") ||
+            ProcessInfo.processInfo.arguments.contains("--perspective-snow-preview") {
+            selectedViewController = snow
+        }
         if ProcessInfo.processInfo.arguments.contains("--celebration-preview") {
             selectedIndex = 2
         }
