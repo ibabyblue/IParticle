@@ -54,13 +54,22 @@ public struct IParticleEffect {
     /// - Parameters:
     ///   - amount: Number of white particles, clamped to 120...600. Defaults to 500.
     ///   - speed: Fall-speed multiplier, clamped to 0.4...1.4. Nonfinite values use the default 0.9.
-    ///   - showsHeart: Adds one lilac heart. Defaults to true.
     /// - Returns: The perspective snow effect for ``IParticleView/play(_:)``.
-    public static func perspectiveSnow(amount: Int = 500, speed: Double = 0.9, showsHeart: Bool = true) -> Self {
+    public static func perspectiveSnow(amount: Int = 500, speed: Double = 0.9) -> Self {
         Self(storage: .snow(.perspective(
             amount: min(600, max(120, amount)),
-            speed: speed.isFinite ? min(1.4, max(0.4, speed)) : 0.9,
-            showsHeart: showsHeart
+            speed: speed.isFinite ? min(1.4, max(0.4, speed)) : 0.9
         )))
+    }
+
+    /// Creates the same snow field as ``perspectiveSnow(amount:speed:)``.
+    /// - Parameters:
+    ///   - amount: Number of snow particles, clamped to 120...600. Defaults to 500.
+    ///   - speed: Fall-speed multiplier, clamped to 0.4...1.4. Defaults to 0.9 for omitted or nonfinite values.
+    ///   - showsHeart: Ignored. Both values produce only snow.
+    /// - Returns: The perspective snow effect for ``IParticleView/play(_:)``.
+    @available(*, deprecated, message: "Use perspectiveSnow(amount:speed:).")
+    public static func perspectiveSnow(amount: Int = 500, speed: Double = 0.9, showsHeart: Bool) -> Self {
+        perspectiveSnow(amount: amount, speed: speed)
     }
 }

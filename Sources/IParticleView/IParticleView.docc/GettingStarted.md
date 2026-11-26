@@ -35,7 +35,7 @@ Built-in `.heart`, `.circle`, and `.star` shapes render without assets. Use `.im
 
 ## Snow overlays
 
-On the main actor, call `particles.play(.twinklingSnow())` for fine falling crystals and a repeating 5.628-second star and confetti sequence. Use `particles.play(.perspectiveSnow())` for 500 white particles that grow toward the viewer, a lilac heart. The perspective field defaults to 0.9× speed. Set `amount`, `speed` and `showsHeart` to adjust the field.
+On the main actor, call `particles.play(.twinklingSnow())` for fine falling crystals and a repeating 5.628-second star and confetti sequence. Use `particles.play(.perspectiveSnow())` for 500 white particles that grow toward the viewer. The perspective field defaults to 0.9× speed. Set `amount` and `speed` to adjust the field.
 
 Both effects draw into transparent bounds and run until stopped. Resizing preserves the handle. The view clears playback when detached, when the app resigns active or when Reduce Motion becomes enabled.
 

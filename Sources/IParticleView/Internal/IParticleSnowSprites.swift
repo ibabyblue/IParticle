@@ -14,8 +14,6 @@ final class IParticleSnowSprites {
     let stars: [CGImage]
     /// Narrow, curled strips in the same palette as the stars.
     let ribbons: [CGImage]
-    /// A lilac heart for perspective snowfall.
-    let heart: CGImage
     /// Colored halos whose opacity and radius follow the individual star's pulse.
     let halos: [CGImage]
 
@@ -74,13 +72,6 @@ final class IParticleSnowSprites {
                 c.setStrokeColor(color.cgColor)
                 c.strokePath()
             }
-        }
-        heart = Self.image { c in
-            c.move(to: CGPoint(x: 0, y: 14))
-            c.addCurve(to: CGPoint(x: 0, y: -5), control1: CGPoint(x: -17, y: 2), control2: CGPoint(x: -17, y: -13))
-            c.addCurve(to: CGPoint(x: 0, y: 14), control1: CGPoint(x: 17, y: -13), control2: CGPoint(x: 17, y: 2))
-            c.setFillColor(UIColor(red: 199/255, green: 177/255, blue: 229/255, alpha: 1).cgColor)
-            c.fillPath()
         }
     }
 

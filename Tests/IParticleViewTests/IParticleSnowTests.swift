@@ -30,9 +30,8 @@ final class IParticleSnowTests: XCTestCase {
     func testPerspectiveStartsAcrossCanvasAndRenewsSnowAtADistance() {
         let size = CGSize(width: 344, height: 744)
         let field = IParticlePerspectiveSnowField(size: size, seed: 42)
-        XCTAssertEqual(field.particles.filter { $0.kind == .snow }.count, 500)
-        XCTAssertEqual(field.particles.count, 501)
-        XCTAssertEqual(field.particles.filter { $0.kind == .heart }.count, 1)
+        XCTAssertEqual(field.particles.count, 500)
+        XCTAssertTrue(field.particles.allSatisfy { $0.depthSpeed > 0 })
         XCTAssertTrue(field.particles.contains { $0.depth > 0.95 && $0.y > size.height / 2 })
         let starting = field.particles
         for _ in 0..<60 { field.advance(seconds: 1.0 / 60) }

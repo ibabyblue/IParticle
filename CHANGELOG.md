@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.1 - 2026-11-26
+
+- Remove the lilac heart from UIKit perspective snowfall. Existing calls that pass `showsHeart` now display only snow.
+
 ## 0.5.0 - 2026-11-25
 
 - Add `IParticleEffect.twinklingSnow()` to UIKit for falling snow crystals, curled ribbons, and two columns of independently twinkling pastel stars.

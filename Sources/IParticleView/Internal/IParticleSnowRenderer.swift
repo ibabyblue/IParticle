@@ -4,8 +4,8 @@ import UIKit
 enum IParticleSnowStyle {
     /// Fine snow with independently twinkling stars and periodic confetti.
     case twinkling
-    /// Perspective snow with a bounded particle count and an optional heart.
-    case perspective(amount: Int, speed: Double, showsHeart: Bool)
+    /// Perspective snow with a bounded count of white particles.
+    case perspective(amount: Int, speed: Double)
 }
 
 /// Draws one transparent Core Animation surface per playback, using a single frame clock.
@@ -70,8 +70,8 @@ final class IParticleSnowRenderer: NSObject, CALayerDelegate {
         CATransaction.setDisableActions(true)
         layer.frame = CGRect(origin: .zero, size: size)
         CATransaction.commit()
-        if case let .perspective(amount, speed, showsHeart) = style {
-            perspective = IParticlePerspectiveSnowField(size: size, seed: seed, amount: amount, speed: speed, showsHeart: showsHeart)
+        if case let .perspective(amount, speed) = style {
+            perspective = IParticlePerspectiveSnowField(size: size, seed: seed, amount: amount, speed: speed)
         }
         layer.setNeedsDisplay()
     }
@@ -97,22 +97,16 @@ final class IParticleSnowRenderer: NSObject, CALayerDelegate {
         for p in perspective.particles {
             let x = p.x + sin(perspective.elapsed * p.frequency + p.phase) * p.sway
             let focused = focus.contains(CGPoint(x: x, y: p.y))
-            if p.kind == .snow {
-                let radius = p.radius * (0.85 + p.growth * p.depth * p.depth)
-                let opacity = p.alpha * (0.82 + 0.18 * p.depth) * (focused ? 0.97 : 1)
-                let t = p.crystal ? min(1, max(0, (p.depth - 0.25) / 0.65)) : 0
-                let morph = t * t * (3 - 2 * t)
-                if morph < 1 {
-                    sprites.draw(sprites.dot, in: ctx, x: x, y: p.y, radius: 1.5 * radius * (1 - 0.68 * morph),
-                                 alpha: opacity * (1 - 0.25 * morph))
-                }
-                if morph > 0.02 {
-                    drawCrystal(in: ctx, x: x, particle: p, radius: radius, morph: morph, opacity: opacity * morph)
-                }
-            } else {
-                sprites.draw(sprites.heart,
-                             in: ctx, x: x, y: p.y, radius: p.radius * 1.2, angle: p.angle,
-                             alpha: p.alpha * (focused ? 0.91 : 1))
+            let radius = p.radius * (0.85 + p.growth * p.depth * p.depth)
+            let opacity = p.alpha * (0.82 + 0.18 * p.depth) * (focused ? 0.97 : 1)
+            let t = p.crystal ? min(1, max(0, (p.depth - 0.25) / 0.65)) : 0
+            let morph = t * t * (3 - 2 * t)
+            if morph < 1 {
+                sprites.draw(sprites.dot, in: ctx, x: x, y: p.y, radius: 1.5 * radius * (1 - 0.68 * morph),
+                             alpha: opacity * (1 - 0.25 * morph))
+            }
+            if morph > 0.02 {
+                drawCrystal(in: ctx, x: x, particle: p, radius: radius, morph: morph, opacity: opacity * morph)
             }
         }
     }
